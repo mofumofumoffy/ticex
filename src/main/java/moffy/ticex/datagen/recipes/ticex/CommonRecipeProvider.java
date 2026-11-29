@@ -93,14 +93,14 @@ public class CommonRecipeProvider implements ITicEXSmelteryRecipeHelper, IMateri
                 .unlockedBy("has_item", TicEXRecipeProvider.has(TinkerCommons.slimeball.get(SlimeType.SKY)))
                 .save(pWriter, prefix(TicEXItems.RECONSTRUCTION_CORE, coresFolder));
 
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TicEXItems.FLICKERING_RECONSTRUCTION_CORE.get())
+        /*ShapedRecipeBuilder.shaped(RecipeCategory.MISC, TicEXItems.FLICKERING_RECONSTRUCTION_CORE.get())
                 .define('c', TicEXItems.RECONSTRUCTION_CORE.get())
                 .define('s', Items.NETHER_STAR)
                 .pattern("ccc")
                 .pattern("csc")
                 .pattern("ccc")
                 .unlockedBy("has_item", TicEXRecipeProvider.has(TicEXItems.RECONSTRUCTION_CORE.get()))
-                .save(pWriter, prefix(TicEXItems.FLICKERING_RECONSTRUCTION_CORE, coresFolder));
+                .save(pWriter, prefix(TicEXItems.FLICKERING_RECONSTRUCTION_CORE, coresFolder));*/
 
         metalRecipes(TicEXTags.Items.ETHERIC, TicEXBlocks.ETHERIC_BLOCK.get(), TicEXItems.ETHERIC_INGOT.get(), TicEXItems.ETHERIC_NUGGET.get(), materialConsumer);
         metalRecipes(TicEXTags.Items.OD, TicEXBlocks.OD_BLOCK.get(), TicEXItems.OD_INGOT.get(), TicEXItems.OD_NUGGET.get(), materialConsumer);
@@ -128,15 +128,11 @@ public class CommonRecipeProvider implements ITicEXSmelteryRecipeHelper, IMateri
                 .setCast(TinkerTags.Items.SMELTERY_BRICKS, true)
                 .save(utilityConsumer, prefix(TicEXBlocks.SEARED_RF_FURNACE, smelteryCastingFolder + "seared/"));
 
-        ItemCastingRecipeBuilder.tableRecipe(TicEXItems.FLICKERING_RECONSTRUCTION_CORE.get())
-                .setFluid(TicEXTags.Fluids.RECONSTRUCTION_CORE, 2000)
+        ItemCastingRecipeBuilder.tableRecipe(TicEXItems.RECONSTRUCTION_CORE.get())
+                .setFluid(TicEXTags.Fluids.RECONSTRUCTION_CORE, 250)
                 .setCoolingTime(60)
-                .save(pWriter, prefix(TicEXItems.FLICKERING_RECONSTRUCTION_CORE, smelteryCastingFolder + "slime/"));
+                .save(pWriter, prefix(TicEXItems.RECONSTRUCTION_CORE, smelteryCastingFolder + "slime/"));
 
-        MaterialFluidRecipeBuilder.material(TicEXMaterials.RECONSTRUCTION)
-                .setTemperature(1000)
-                .setFluid(TicEXTags.Fluids.RECONSTRUCTION_CORE, 2000)
-                .save(pWriter, prefix(TicEXMaterials.RECONSTRUCTION, materialCastingFolder));
 
         EmbossmentModifierRecipeBuilder.modifier(TicEXModifiers.EMBOSSMENT_MODIFIER.getId())
                 .addInput(SizedIngredient.fromItems(TinkerWorld.earthGeode.get()))
@@ -150,6 +146,10 @@ public class CommonRecipeProvider implements ITicEXSmelteryRecipeHelper, IMateri
         MeltingRecipeBuilder.melting(Ingredient.of(TicEXItems.FLICKERING_RECONSTRUCTION_CORE.get()),
                         FluidOutput.fromFluid(TicEXFluids.MOLTEN_RECONSTRUCTION_CORE.get(), 2000), 1000, (int) 32)
                 .save(pWriter, prefix(TicEXItems.FLICKERING_RECONSTRUCTION_CORE, smelteryMeltingFolder));
+
+        MeltingRecipeBuilder.melting(Ingredient.of(TicEXItems.RECONSTRUCTION_CORE.get()),
+                        FluidOutput.fromFluid(TicEXFluids.MOLTEN_RECONSTRUCTION_CORE.get(), 250), 1000, (int) 32)
+                .save(pWriter, prefix(TicEXItems.RECONSTRUCTION_CORE, smelteryMeltingFolder));
 
         for (int i = 0; i < TicEXFluids.RF_FURNACE_FUELS.size(); i++) {
             FluidObject<UnplaceableFluid> fuel = TicEXFluids.RF_FURNACE_FUELS.get(i);
