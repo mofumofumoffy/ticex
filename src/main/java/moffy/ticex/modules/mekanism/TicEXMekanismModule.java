@@ -2,6 +2,7 @@ package moffy.ticex.modules.mekanism;
 
 import mekanism.common.registration.impl.BlockDeferredRegister;
 import mekanism.common.registration.impl.TileEntityTypeDeferredRegister;
+import mekanism.common.registries.MekanismItems;
 import mekanism.common.registries.MekanismModules;
 import mekanism.generators.common.registries.GeneratorsModules;
 import moffy.addonapi.AddonModule;
@@ -80,7 +81,12 @@ public class TicEXMekanismModule implements AddonModule {
         TicEXItems.CATALYST_MEKASUIT = TicEXRegistry.ITEMS_EXTENDED.registerEnum(
                 "catalyst_mekasuit",
                 ArmorItem.Type.values(),
-                type -> new CatalystItem(PROPS, CatalystMaterialStatsType.getOrMakeType("catalyst_mekasuit", type).getId())
+                type -> new CatalystItem("mekasuit", type, switch (type){
+                    case HELMET -> MekanismItems.MEKASUIT_HELMET.get();
+                    case CHESTPLATE -> MekanismItems.MEKASUIT_BODYARMOR.get();
+                    case LEGGINGS -> MekanismItems.MEKASUIT_PANTS.get();
+                    case BOOTS -> MekanismItems.MEKASUIT_BOOTS.get();
+                })
         );
 
         TicEXItems.MEKA_EDGE = TicEXRegistry.ITEMS_EXTENDED.register("meka_tool",
@@ -88,7 +94,7 @@ public class TicEXMekanismModule implements AddonModule {
         );
 
         TicEXItems.CATALYST_MEKA_TOOL = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_meka_tool",
-                () -> new CatalystItem(new Item.Properties(), CatalystMaterialStatsType.getOrMakeType("catalyst_meka_tool").getId())
+                () -> new CatalystItem(MekanismItems.MEKA_TOOL.get())
         );
 
         TicEXModifiers.MEKANIC_MODIFIER = TicEXRegistry.MODIFIERS.register("mekanic", ModifierMekanic::new);

@@ -11,6 +11,7 @@ import moffy.ticex.registry.TicEXRegistry;
 import moffy.ticex.registry.TicEXItems;
 import moffy.ticex.registry.TicEXModifiers;
 import moffy.ticex.registry.TicEXToolDefinitions;
+import moze_intel.projecte.gameObjs.registries.PEItems;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -43,10 +44,12 @@ public class TicEXPEModule implements AddonModule {
                 "catalyst_gem",
                 ArmorItem.Type.values(),
                 type ->
-                        new CatalystItem(
-                                new Item.Properties(),
-                                CatalystMaterialStatsType.getOrMakeType("catalyst_gem", type).getId()
-                        )
+                        new CatalystItem(switch (type){
+                            case HELMET -> PEItems.GEM_HELMET.get();
+                            case CHESTPLATE -> PEItems.GEM_CHESTPLATE.get();
+                            case LEGGINGS -> PEItems.GEM_LEGGINGS.get();
+                            case BOOTS -> PEItems.GEM_BOOTS.get();
+                        })
         );
 
         TicEXModifiers.CLUSTER_MODIFIER = TicEXRegistry.MODIFIERS.register("cluster", ModifierCluster::new);

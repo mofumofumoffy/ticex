@@ -58,7 +58,7 @@ public class TicEXSlashBladeModule implements AddonModule {
         );
 
         TicEXItems.CATALYST_SLASHBLADE = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_slashblade", () ->
-                new CatalystItem(defaultProperties, CatalystMaterialStatsType.getOrMakeType("catalyst_slashblade").getId())
+                new CatalystItem("slashblade")
         );
 
         TicEXItems.REFORGED_SLASHBLADE = TicEXRegistry.ITEMS_EXTENDED.register("reforged_slashblade", () ->

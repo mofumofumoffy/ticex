@@ -36,7 +36,14 @@
   "item.ticex.revival_spellbook_irons": "リバイバル スペルブック(Iron's)",
   "item.ticex.meka_tool": "MekaEdge",
   "item.ticex.resonance_gauntlet": "レゾナンス・ガントレット",
+
   "tagtype.ticex.catalyst": "セラムカタリスト",
+  "itemtype.ticex.catalyst": "セラムカタリスト",
+  "itemtype.ticex.irons_spellbook": "Iron's スペルブック",
+  "itemtype.ticex.slashblade": "抜刀剣",
+  "itemtype.ticex.kinetic_gun": "現代式実体弾銃",
+
+
   "item.ticex.catalyst_mekasuit_helmet": "セラムカタリスト - MekaSuit ヘルメット",
   "item.ticex.catalyst_mekasuit_chestplate": "セラムカタリスト - MekaSuit ボディアーマー",
   "item.ticex.catalyst_mekasuit_leggings": "セラムカタリスト - MekaSuit パンツ",

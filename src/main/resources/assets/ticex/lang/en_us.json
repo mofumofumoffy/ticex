@@ -40,6 +40,10 @@
   "item.ticex.resonance_gauntlet": "Resonance Gauntlet",
 
   "tagtype.ticex.catalyst": "Seram Catalyst",
+  "itemtype.ticex.catalyst": "Seram Catalyst",
+  "itemtype.ticex.irons_spellbook": "Iron's Spellbook",
+  "itemtype.ticex.slashblade": "SlashBlade",
+  "itemtype.ticex.kinetic_gun": "Modern Kinetic Gun",
 
   "item.ticex.catalyst_mekasuit_helmet": "Seram Catalyst - MekaSuit Helmet",
   "item.ticex.catalyst_mekasuit_chestplate": "Seram Catalyst - MekaSuit Bodyarmor",
