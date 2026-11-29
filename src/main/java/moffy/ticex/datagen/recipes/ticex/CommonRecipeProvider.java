@@ -151,6 +151,11 @@ public class CommonRecipeProvider implements ITicEXSmelteryRecipeHelper, IMateri
                         FluidOutput.fromFluid(TicEXFluids.MOLTEN_RECONSTRUCTION_CORE.get(), 250), 1000, (int) 32)
                 .save(pWriter, prefix(TicEXItems.RECONSTRUCTION_CORE, smelteryMeltingFolder));
 
+        MaterialFluidRecipeBuilder.material(TicEXMaterials.RECONSTRUCTION)
+                .setTemperature(1000)
+                .setFluid(TicEXTags.Fluids.RECONSTRUCTION_CORE, 2000)
+                .save(pWriter, prefix(TicEXMaterials.RECONSTRUCTION, materialCastingFolder));
+
         for (int i = 0; i < TicEXFluids.RF_FURNACE_FUELS.size(); i++) {
             FluidObject<UnplaceableFluid> fuel = TicEXFluids.RF_FURNACE_FUELS.get(i);
             MeltingFuelBuilder.fuel(fuel.ingredient(50), 150, calculateRfFuelTemperature(i))
