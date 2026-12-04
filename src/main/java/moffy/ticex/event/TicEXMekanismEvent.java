@@ -28,12 +28,14 @@ import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.registries.MekanismGameEvents;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.StorageUtils;
+import moffy.ticex.TicEX;
 import moffy.ticex.caps.mekanism.MekaArmorGearCapability;
 import moffy.ticex.client.modules.mekanism.MekaPlateModelCache;
 import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
 import moffy.ticex.lib.modules.mekanism.interfaces.IAbsorbableItem;
 import moffy.ticex.lib.modules.mekanism.interfaces.IMekaGear;
 import moffy.ticex.lib.modules.mekanism.interfaces.IMekanicArrow;
+import moffy.ticex.lib.utils.TiCEXMekanismUtils;
 import moffy.ticex.lib.utils.TicEXMekanismWeaponsUtils;
 import moffy.ticex.lib.utils.TicEXUtils;
 import net.minecraft.client.Minecraft;
@@ -48,6 +50,7 @@ import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
@@ -82,14 +85,18 @@ import java.util.UUID;
 import java.util.function.Predicate;
 
 public class TicEXMekanismEvent {
-    public static final UUID ATTACK_DAMAGE_ADDITION = UUID.fromString("435fee9c-f619-40fd-96a3-f9a7d75ec04a");
-    public static final UUID ATTACK_DAMAGE_AMPLIFIER = UUID.fromString("f6847795-2993-4c62-9532-f34c8c0a8acf");
+    public static final UUID WEAPON_BONUS = UUID.fromString("435fee9c-f619-40fd-96a3-f9a7d75ec04a");
 
     public static void onModifyAttribute(ItemAttributeModifierEvent event){
         ItemStack stack = event.getItemStack();
         EquipmentSlot slot = event.getSlotType();
         if(stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).isPresent()){
-            IMekaGear mekaGear = stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).orElseThrow(IllegalStateException::new);
+            Item alternativeItem = TiCEXMekanismUtils.getAlternativeItem(stack);
+            alternativeItem.getAttributeModifiers(slot, stack).forEach((attribute, attributeModifier) -> {
+                event.addModifier(attribute, new AttributeModifier(WEAPON_BONUS, "module bonus", attributeModifier.getAmount(), attributeModifier.getOperation()));
+            });
+
+            /*IMekaGear mekaGear = stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).orElseThrow(IllegalStateException::new);
             if (slot == EquipmentSlot.MAINHAND) {
                 int unitDamage = 0;
                 IModule<ModuleAttackAmplificationUnit> attackAmplificationUnit = mekaGear.getModule(stack, MekanismModules.ATTACK_AMPLIFICATION_UNIT);
@@ -115,7 +122,7 @@ public class TicEXMekanismEvent {
                 if(ModList.get().isLoaded("mekaweapons")){
                     event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_DAMAGE_AMPLIFIER, "Weapon amplifier", TicEXMekanismWeaponsUtils.getAmplifier(stack), AttributeModifier.Operation.MULTIPLY_BASE));
                 }
-            }
+            }*/
         }
     }
 
