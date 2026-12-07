@@ -76,7 +76,7 @@ public class TicEXCuriosModule implements AddonModule {
                         "key.ticex.shoot_gauntlet",
                         KeyConflictContext.IN_GAME,
                         KeyModifier.NONE,
-                        InputConstants.Type.KEYSYM,
+                        InputConstants.Type.MOUSE,
                         GLFW.GLFW_MOUSE_BUTTON_MIDDLE,
                         "ticex.modid"
                 ));
