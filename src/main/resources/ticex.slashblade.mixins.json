@@ -13,7 +13,6 @@
   "client": [
     "BladeRenderStateMixin",
     "FaceMixin",
-    "LayerMainBladeMixin",
     "LayerSlashBladeMixin",
     "SlashBladeTEISRMixin"
   ],
