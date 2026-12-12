@@ -16,10 +16,14 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 
+@Deprecated
+
+@Pseudo
 @Mixin(value = LayerMainBlade.class, remap = false, priority = 2000)
 public class LayerMainBladeMixin {
     @WrapOperation(

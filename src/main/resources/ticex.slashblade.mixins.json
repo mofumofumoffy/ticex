@@ -4,16 +4,17 @@
   "refmap": "ticex.refmap.json",
   "plugin": "moffy.ticex.modules.slashblade.TicEXSlashBladeMixinPlugin",
   "mixins": [
+    "AttackHelperMixin",
     "InputCommandEventMixin$Later",
     "InputCommandEventMixin$Older",
     "ItemSlashBladeMixin",
-    "AttackHelperMixin",
     "SummonedSwordMixin"
   ],
   "client": [
     "BladeRenderStateMixin",
     "FaceMixin",
     "LayerMainBladeMixin",
+    "LayerSlashBladeMixin",
     "SlashBladeTEISRMixin"
   ],
   "server": [],
