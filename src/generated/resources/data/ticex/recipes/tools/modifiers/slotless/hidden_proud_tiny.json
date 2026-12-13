@@ -1,0 +1,19 @@
+{
+  "type": "ticex:proudsoul_addition",
+  "conditions": [
+    {
+      "type": "addonapi:mods_available",
+      "required_raw_module": "ticex:slashblade_compat"
+    }
+  ],
+  "proudsoul": {
+    "item": "slashblade:proudsoul_tiny"
+  },
+  "result": {
+    "amount": 100,
+    "enchantment_probability": 0.25
+  },
+  "tools": {
+    "tag": "ticex:seram/slashblade"
+  }
+}

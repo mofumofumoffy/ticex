@@ -101,6 +101,11 @@ public class ModifierProvider extends AbstractModifierProvider implements ICondi
                 TicEXModifiers.RADIATION_SHIELDING_MODIFIER
         ).levelDisplay(ModifierLevelDisplay.NO_LEVELS);
 
+        //SlashBlade
+        if(TicEXModifiers.PROUD_MODIFIER != null)
+            buildModifier(TicEXModifiers.PROUD_MODIFIER)
+                    .levelDisplay(ModifierLevelDisplay.NO_LEVELS);
+
         //draconicevolution
         if (TicEXModifiers.INJECT_MODIFIER != null) buildModifier(TicEXModifiers.INJECT_MODIFIER)
                 .addModules(

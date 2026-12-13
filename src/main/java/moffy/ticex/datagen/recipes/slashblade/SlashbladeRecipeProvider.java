@@ -2,14 +2,17 @@ package moffy.ticex.datagen.recipes.slashblade;
 
 import mods.flammpfeil.slashblade.data.tag.SlashBladeItemTags;
 import mods.flammpfeil.slashblade.init.SBItems;
+import mods.flammpfeil.slashblade.registry.SlashBladeItems;
 import moffy.ticex.TicEX;
 import moffy.ticex.datagen.recipes.ITicEXRecipeHelper;
 import moffy.ticex.datagen.recipes.TicEXRecipeProvider;
+import moffy.ticex.datagen.recipes.slashblade.builder.ProudSoulAdditionRecipeBuilder;
 import moffy.ticex.datagen.recipes.ticex.IEmbossmentToolRecipeHelper;
 import moffy.ticex.datagen.recipes.ticex.builder.EmbossmentBuildingRecipeBuilder;
 import moffy.ticex.datagen.recipes.ticex.builder.EmbossmentModifierRecipeBuilder;
 import moffy.ticex.datagen.recipes.ticex.builder.SingleEmbossmentModifierRecipeBuilder;
 import moffy.ticex.lib.TicEXTags;
+import moffy.ticex.lib.recipe.ProudSoulAdditionRecipe;
 import moffy.ticex.registry.TicEXItems;
 import moffy.ticex.registry.TicEXModifiers;
 import net.minecraft.data.recipes.FinishedRecipe;
@@ -46,9 +49,34 @@ public class SlashbladeRecipeProvider implements ITicEXRecipeHelper, ICastCreati
         // slotless
 
         if(TicEXModifiers.PROUD_MODIFIER != null) {
-            SingleEmbossmentModifierRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItemTags.PROUD_SOULS))
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL_TINY.get()))
+                    .setAmount(100)
+                    .setEnchantmentProbability(0.25f)
+                    .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
+                    .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER.getId().withSuffix("_tiny"), slotlessFolder));
+
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL.get()))
+                    .setAmount(500)
+                    .setEnchantmentProbability(0.5f)
                     .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
                     .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER, slotlessFolder));
+
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL_INGOT.get()))
+                    .setAmount(1000)
+                    .setEnchantmentProbability(0.75f)
+                    .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
+                    .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER.getId().withSuffix("_ingot"), slotlessFolder));
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL_SPHERE.get()))
+                    .setAmount(1500)
+                    .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
+                    .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER.getId().withSuffix("_sphere"), slotlessFolder));
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL_CRYSTAL.get()))
+                    .setAmount(2000)
+                    .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
+                    .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER.getId().withSuffix("_crystal"), slotlessFolder));
+            ProudSoulAdditionRecipeBuilder.modifier(TicEXModifiers.PROUD_MODIFIER.getId(), Ingredient.of(SlashBladeItems.PROUDSOUL_TRAPEZOHEDRON.get()))
+                    .setTools(TicEXTags.Items.REFORGED_SLASHBLADE_TOOL)
+                    .save(topConsumer, prefix(TicEXModifiers.PROUD_MODIFIER.getId().withSuffix("_trapezohedron"), slotlessFolder));
         }
 
         if(TicEXModifiers.KOSHIRAE_MODIFIER != null) {
