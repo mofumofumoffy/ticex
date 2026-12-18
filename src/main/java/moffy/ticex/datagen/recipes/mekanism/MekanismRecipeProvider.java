@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.crafting.DifferenceIngredient;
+import net.minecraftforge.common.crafting.conditions.AndCondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 import net.minecraftforge.common.crafting.conditions.NotCondition;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -71,7 +72,7 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
                             TicEXItems.CATALYST_MEKA_TOOL.get()
                     ))
                     .setTools(TinkerTags.Items.MELEE_WEAPON)
-                    .save(withCondition(topConsumer, new NotCondition(new ModLoadedCondition("mekaweapons"))), prefix(TicEXModifiers.MEKANIC_MODIFIER, slotlessFolder).withSuffix("_melee"));
+                    .save(withCondition(pWriter, new AndCondition(modsAvailable(TicEX.getResource("mekanism_compat")), new NotCondition(new ModLoadedCondition("mekaweapons")))), prefix(TicEXModifiers.MEKANIC_MODIFIER, slotlessFolder).withSuffix("_melee"));
         }
 
         if (TicEXItems.RADIATION_SHELDING_CORE != null) {
