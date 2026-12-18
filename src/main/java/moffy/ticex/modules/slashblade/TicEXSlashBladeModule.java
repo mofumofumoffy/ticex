@@ -10,8 +10,7 @@ import moffy.ticex.event.TicEXSBEvent;
 import moffy.ticex.item.CatalystItem;
 import moffy.ticex.item.cores.ItemReconstCore;
 import moffy.ticex.item.modifiable.ModifiableSlashBladeItem;
-import moffy.ticex.lib.CatalystMaterialStatsType;
-import moffy.ticex.modifier.ModifierHiddenProud;
+import moffy.ticex.lib.recipe.ProudSoulAdditionRecipe;
 import moffy.ticex.modifier.ModifierKonpaku;
 import moffy.ticex.modifier.ModifierKoshirae;
 import moffy.ticex.registry.*;
@@ -27,6 +26,7 @@ import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+import slimeknights.mantle.recipe.helper.LoadableRecipeSerializer;
 import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
 import slimeknights.tconstruct.library.tools.part.ToolPartItem;
@@ -38,6 +38,10 @@ public class TicEXSlashBladeModule implements AddonModule {
     public void init(FMLJavaModLoadingContext context) {
         TicEXToolDefinitions.SLASHBLADE_DEFINITION = ToolDefinition.create(
                 TicEX.getResource("reforged_slashblade")
+        );
+
+        TicEXRecipeSerializers.PROUDSOUL_ADDITION_RECIPE_SERIALIZER = TicEXRegistry.RECIPE_SERIALIZERS.register(
+                "proudsoul_addition", () -> LoadableRecipeSerializer.of(ProudSoulAdditionRecipe.LOADER)
         );
 
         TicEXEntities.SLASHBLADE_TOOL_ITEM_ENTITY = TicEXRegistry.ENTITIES.register("reforged_slashblade", () ->
@@ -58,7 +62,7 @@ public class TicEXSlashBladeModule implements AddonModule {
         );
 
         TicEXItems.CATALYST_SLASHBLADE = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_slashblade", () ->
-                new CatalystItem(defaultProperties, CatalystMaterialStatsType.getOrMakeType("catalyst_slashblade").getId())
+                new CatalystItem("slashblade")
         );
 
         TicEXItems.REFORGED_SLASHBLADE = TicEXRegistry.ITEMS_EXTENDED.register("reforged_slashblade", () ->
@@ -83,7 +87,7 @@ public class TicEXSlashBladeModule implements AddonModule {
 
         TicEXModifiers.KONPAKU_MODIFIER = TicEXRegistry.MODIFIERS.register("konpaku", ModifierKonpaku::new);
         TicEXModifiers.KOSHIRAE_MODIFIER = TicEXRegistry.MODIFIERS.register("koshirae", ModifierKoshirae::new);
-        TicEXModifiers.PROUD_MODIFIER = TicEXRegistry.MODIFIERS.register("hidden_proud", ModifierHiddenProud::new);
+        TicEXModifiers.PROUD_MODIFIER = TicEXRegistry.MODIFIERS.registerDynamic("hidden_proud");
 
         TicEX.CHANNEL.messageBuilder(StateSyncPacket.class, TicEXPacketID.SB_STATE_SYNC)
                 .encoder(StateSyncPacket::encode)

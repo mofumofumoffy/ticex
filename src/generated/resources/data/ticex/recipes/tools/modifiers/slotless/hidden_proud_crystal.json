@@ -1,0 +1,18 @@
+{
+  "type": "ticex:proudsoul_addition",
+  "conditions": [
+    {
+      "type": "addonapi:mods_available",
+      "required_raw_module": "ticex:slashblade_compat"
+    }
+  ],
+  "proudsoul": {
+    "item": "slashblade:proudsoul_crystal"
+  },
+  "result": {
+    "amount": 2000
+  },
+  "tools": {
+    "tag": "ticex:seram/slashblade"
+  }
+}

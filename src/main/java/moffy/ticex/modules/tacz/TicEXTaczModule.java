@@ -39,7 +39,7 @@ public class TicEXTaczModule implements AddonModule {
         );
 
         TicEXItems.CATALYST_KINETIC_GUN = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_kinetic_gun", () ->
-                new CatalystItem(defaultProperties, CatalystMaterialStatsType.getOrMakeType("catalyst_kinetic_gun").getId())
+                new CatalystItem("kinetic_gun")
         );
 
         TicEXItems.BLITZ_GUN = TicEXRegistry.ITEMS_EXTENDED.register("blitz_gun", () ->

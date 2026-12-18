@@ -6,14 +6,10 @@
   "cast_consumed": true,
   "conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "mekaweapons"
-    },
-    {
       "type": "addonapi:mods_available",
-      "required_raw_module": "ticex:mekanism_compat"
+      "required_raw_module": "ticex:mekaweapons_compat"
     }
   ],
   "item_cost": 1,
-  "result": "ticex:catalyst_meka_bow"
+  "result": "ticex:catalyst_mekabow"
 }

@@ -11,4 +11,6 @@ public class TicEXRecipeSerializers {
     public static RegistryObject<RecipeSerializer<EmbossmentModifierRecipe>> MODIFIER_EMBOSSMENT_RECIPE_SERIALIZER = null;
     public static RegistryObject<RecipeSerializer<SingleEmbossmentModifierRecipe>> SINGLE_MODIFIER_EMBOSSMENT_RECIPE_SERIALIZER = null;
     public static RegistryObject<RecipeSerializer<ValidatableIncrementalModifierRecipe>> VALIDATABLE_INCREMENTAL_RECIPE_SERIALIZER = null;
+
+    public static RegistryObject<RecipeSerializer<ProudSoulAdditionRecipe>> PROUDSOUL_ADDITION_RECIPE_SERIALIZER = null;
 }

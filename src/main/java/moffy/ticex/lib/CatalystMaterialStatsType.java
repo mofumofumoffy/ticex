@@ -36,9 +36,7 @@ public record CatalystMaterialStatsType(MaterialStatType<?> getType) implements 
                 CatalystMaterialStatsType
             >(
                 statsId,
-                type -> {
-                    return new CatalystMaterialStatsType(type);
-                },
+                    CatalystMaterialStatsType::new,
                 LOADABLE
             );
 
@@ -58,9 +56,7 @@ public record CatalystMaterialStatsType(MaterialStatType<?> getType) implements 
                 CatalystMaterialStatsType
             >(
                 statsId,
-                type -> {
-                    return new CatalystMaterialStatsType(type);
-                },
+                    CatalystMaterialStatsType::new,
                 LOADABLE
             );
 

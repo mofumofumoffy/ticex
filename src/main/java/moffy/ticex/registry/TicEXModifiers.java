@@ -32,7 +32,7 @@ public class TicEXModifiers {
     public static StaticModifier<Modifier> SOUL_RENDING_MODIFIER = null;
     public static StaticModifier<Modifier> KONPAKU_MODIFIER = null;
     public static StaticModifier<Modifier> KOSHIRAE_MODIFIER = null;
-    public static StaticModifier<Modifier> PROUD_MODIFIER = null;
+    public static DynamicModifier PROUD_MODIFIER = null;
     public static StaticModifier<Modifier> APOTH_SUPPLIER_MODIFIER = null;
     public static StaticModifier<Modifier> OVERLOAD_MODIFIER = null;
     public static StaticModifier<Modifier> OVERRIDE_MODIFIER = null;

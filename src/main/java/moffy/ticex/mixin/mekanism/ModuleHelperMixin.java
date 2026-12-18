@@ -4,6 +4,7 @@ import mekanism.api.gear.ModuleData;
 import mekanism.common.content.gear.ModuleHelper;
 import mekanism.common.registries.MekanismItems;
 import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
+import moffy.ticex.lib.utils.TiCEXMekanismUtils;
 import moffy.ticex.lib.utils.TicEXMekanismWeaponsUtils;
 import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.Item;
@@ -36,22 +37,7 @@ public class ModuleHelperMixin {
     )
     public void getSupported(ItemStack container, CallbackInfoReturnable<Set<ModuleData<?>>> cir){
         if(container.getItem() instanceof IModifiable && container.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).isPresent()){
-            cir.setReturnValue(supportedModules.getOrDefault(ticex$getAlternativeItem(container), cir.getReturnValue()));
+            cir.setReturnValue(supportedModules.getOrDefault(TiCEXMekanismUtils.getAlternativeItem(container), cir.getReturnValue()));
         }
-    }
-
-    @Unique
-    private Item ticex$getAlternativeItem(ItemStack stack){
-        if(stack.getItem() instanceof ArmorItem armorItem){
-            return switch (armorItem.getType()){
-                case HELMET -> MekanismItems.MEKASUIT_HELMET.get();
-                case CHESTPLATE -> MekanismItems.MEKASUIT_BODYARMOR.get();
-                case LEGGINGS -> MekanismItems.MEKASUIT_PANTS.get();
-                case BOOTS -> MekanismItems.MEKASUIT_BOOTS.get();
-            };
-        } else if(!stack.is(TinkerTags.Items.HARVEST_PRIMARY) && ModList.get().isLoaded("mekaweapons")){
-            return TicEXMekanismWeaponsUtils.getAlternativeWeapon(stack);
-        }
-        return MekanismItems.MEKA_TOOL.get();
     }
 }

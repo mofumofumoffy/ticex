@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import mods.flammpfeil.slashblade.client.renderer.layers.LayerMainBlade;
+import mods.flammpfeil.slashblade.client.renderer.layers.LayerSlashBlade;
 import moffy.ticex.client.providers.context.ItemRenderContext;
 import moffy.ticex.lib.context.ContextFrame;
 import moffy.ticex.lib.context.TicEXContexts;
@@ -16,17 +17,19 @@ import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 
-@Mixin(value = LayerMainBlade.class, remap = false, priority = 2000)
-public class LayerMainBladeMixin {
+@Pseudo
+@Mixin(value = LayerSlashBlade.class, remap = false, priority = 2000)
+public class LayerSlashBladeMixin {
     @WrapOperation(
             method = "renderHotbarItem",
-            at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/client/renderer/layers/LayerMainBlade;renderStandbyBlade(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)V")
+            at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/client/renderer/layers/LayerSlashBlade;renderStandbyBlade(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;ILnet/minecraft/world/item/ItemStack;Lnet/minecraft/world/entity/LivingEntity;)V")
     )
-    private void renderHotbarWith(LayerMainBlade instance, PoseStack matrixStack, MultiBufferSource bufferIn, int lightIn, ItemStack blade, LivingEntity entity, Operation<Void> original){
+    private void renderHotbarWith(LayerSlashBlade<?,?> instance, PoseStack matrixStack, MultiBufferSource bufferIn, int lightIn, ItemStack blade, LivingEntity entity, Operation<Void> original){
         ticex_1_20_1$renderWithContext(blade, matrixStack, bufferIn, lightIn, ()->{
             original.call(instance, matrixStack, bufferIn, lightIn, blade, entity);
         });

@@ -41,31 +41,12 @@ import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 
 public class TicEXMekanismWeaponsUtils {
     public static Item getAlternativeWeapon(ItemStack stack){
-        if(stack.is(TinkerTags.Items.RANGED)){
-            return MekaWeapons.MEKA_BOW.get();
-        } else if(stack.is(TinkerTags.Items.MELEE_WEAPON)){
+        if(stack.is(TinkerTags.Items.MELEE_WEAPON)){
             return MekaWeapons.MEKA_TANA.get();
+        }else if(stack.is(TinkerTags.Items.RANGED)){
+            return MekaWeapons.MEKA_BOW.get();
         }
         return MekanismItems.MEKA_TOOL.get();
-    }
-
-    public static void register(){
-        TicEXItems.CATALYST_MEKA_TANA = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_meka_tana",
-                () -> new CatalystItem(new Item.Properties(), CatalystMaterialStatsType.getOrMakeType("catalyst_meka_tana").getId())
-        );
-        TicEXItems.CATALYST_MEKA_BOW = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_meka_bow",
-                () -> new CatalystItem(new Item.Properties(), CatalystMaterialStatsType.getOrMakeType("catalyst_meka_bow").getId())
-        );
-
-        TicEXEntities.MEKANIC_PROJECTILE = TicEXRegistry.ENTITIES.register("mekanic", () ->
-                EntityType.Builder.<MekanicProjectile>of(MekanicProjectile::new, MobCategory.MISC)
-                        .sized(0.5f, 0.5f)
-                        .setTrackingRange(10)
-                        .setUpdateInterval(20)
-                        .setShouldReceiveVelocityUpdates(false)
-                        .build(TicEX.MODID + ":mekanic_arrow")
-        );
-        TicEXItems.MEKANIC_ARROW = TicEXRegistry.ITEMS.register("mekanic_arrow", ()->new MekanicShotItem(new Item.Properties()));
     }
 
     public static float getAmplifier(ItemStack stack){

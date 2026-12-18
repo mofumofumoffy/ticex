@@ -19,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraftforge.common.crafting.DifferenceIngredient;
+import net.minecraftforge.common.crafting.conditions.AndCondition;
 import net.minecraftforge.common.crafting.conditions.ModLoadedCondition;
 import net.minecraftforge.common.crafting.conditions.NotCondition;
 import slimeknights.tconstruct.common.TinkerTags;
@@ -32,6 +33,11 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
         Consumer<FinishedRecipe> topConsumer = withCondition(
                 pWriter,
                 modsAvailable(TicEX.getResource("mekanism_compat"))
+        );
+
+        Consumer<FinishedRecipe> topConsumerWeapons = withCondition(
+                pWriter,
+                modsAvailable(TicEX.getResource("mekaweapons_compat"))
         );
 
         buildArmorRecipes(topConsumer);
@@ -66,7 +72,7 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
                             TicEXItems.CATALYST_MEKA_TOOL.get()
                     ))
                     .setTools(TinkerTags.Items.MELEE_WEAPON)
-                    .save(withCondition(topConsumer, new NotCondition(new ModLoadedCondition("mekaweapons"))), prefix(TicEXModifiers.MEKANIC_MODIFIER, slotlessFolder).withSuffix("_melee"));
+                    .save(withCondition(pWriter, new AndCondition(modsAvailable(TicEX.getResource("mekanism_compat")), new NotCondition(new ModLoadedCondition("mekaweapons")))), prefix(TicEXModifiers.MEKANIC_MODIFIER, slotlessFolder).withSuffix("_melee"));
         }
 
         if (TicEXItems.RADIATION_SHELDING_CORE != null) {
@@ -99,7 +105,7 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
         }
 
         //weapons
-        Consumer<FinishedRecipe> weaponsConsumer = withCondition(topConsumer, new ModLoadedCondition("mekaweapons"));
+        Consumer<FinishedRecipe> weaponsConsumer = withCondition(topConsumerWeapons);
         if(TicEXItems.CATALYST_MEKA_TANA != null){
             embossmentCasting(weaponsConsumer, TicEXItems.CATALYST_MEKA_TANA.get(), 1, MekaWeapons.MEKA_TANA.get(), true, prefix(TicEXItems.CATALYST_MEKA_TANA.get().getStatType(), partsCastingFolder));
         }
