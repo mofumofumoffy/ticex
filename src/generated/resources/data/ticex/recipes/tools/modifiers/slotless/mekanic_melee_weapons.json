@@ -2,12 +2,8 @@
   "type": "ticex:single_embossment_modifier",
   "conditions": [
     {
-      "type": "forge:mod_loaded",
-      "modid": "mekaweapons"
-    },
-    {
       "type": "addonapi:mods_available",
-      "required_raw_module": "ticex:mekanism_compat"
+      "required_raw_module": "ticex:mekaweapons_compat"
     }
   ],
   "emboss_input": {

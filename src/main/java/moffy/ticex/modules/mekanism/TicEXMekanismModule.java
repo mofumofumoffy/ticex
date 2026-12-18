@@ -120,10 +120,6 @@ public class TicEXMekanismModule implements AddonModule {
 
         TicEXMekanismModule.BLOCKS.register(bus);
         TicEXMekanismModule.TILE_ENTITY_TYPES.register(bus);
-
-        if(ModList.get().isLoaded("mekaweapons")){
-            TicEXMekanismWeaponsUtils.register();
-        }
     }
 
     @OnlyIn(Dist.CLIENT)

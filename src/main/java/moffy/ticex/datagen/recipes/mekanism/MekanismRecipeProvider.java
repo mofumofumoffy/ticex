@@ -34,6 +34,11 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
                 modsAvailable(TicEX.getResource("mekanism_compat"))
         );
 
+        Consumer<FinishedRecipe> topConsumerWeapons = withCondition(
+                pWriter,
+                modsAvailable(TicEX.getResource("mekaweapons_compat"))
+        );
+
         buildArmorRecipes(topConsumer);
 
         if(TicEXModifiers.MEKANIC_MODIFIER != null) {
@@ -99,7 +104,7 @@ public class MekanismRecipeProvider implements ITicEXRecipeHelper, IEmbossmentTo
         }
 
         //weapons
-        Consumer<FinishedRecipe> weaponsConsumer = withCondition(topConsumer, new ModLoadedCondition("mekaweapons"));
+        Consumer<FinishedRecipe> weaponsConsumer = withCondition(topConsumerWeapons);
         if(TicEXItems.CATALYST_MEKA_TANA != null){
             embossmentCasting(weaponsConsumer, TicEXItems.CATALYST_MEKA_TANA.get(), 1, MekaWeapons.MEKA_TANA.get(), true, prefix(TicEXItems.CATALYST_MEKA_TANA.get().getStatType(), partsCastingFolder));
         }

@@ -12,6 +12,7 @@ import moffy.ticex.modules.curios.TicEXCuriosModule;
 import moffy.ticex.modules.draconicevolution.TicEXDEModule;
 import moffy.ticex.modules.irons.TicEXIronsModule;
 import moffy.ticex.modules.jei.TicEXJeiModule;
+import moffy.ticex.modules.mekanism.TicEXMekaWeaponsModule;
 import moffy.ticex.modules.mekanism.TicEXMekanismModule;
 import moffy.ticex.modules.projecte.TicEXPEModule;
 import moffy.ticex.modules.psi.TicEXPsiModule;
@@ -60,6 +61,12 @@ public class TicEXModuleProvider extends AddonModuleProvider {
                 "Mekanism Compat",
                 TicEXMekanismModule.class,
                 new String[]{"tconstruct", "mekanism"}
+        );
+        addRawModule(
+                "mekaweapons_compat",
+                "Mekanism:Weapons Compat",
+                TicEXMekaWeaponsModule.class,
+                new String[]{"tconstruct", "mekaweapons"}
         );
         addRawModule(
                 "draconicevolution_compat",

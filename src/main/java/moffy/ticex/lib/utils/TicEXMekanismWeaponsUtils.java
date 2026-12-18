@@ -49,25 +49,6 @@ public class TicEXMekanismWeaponsUtils {
         return MekanismItems.MEKA_TOOL.get();
     }
 
-    public static void register(){
-        TicEXItems.CATALYST_MEKA_TANA = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_mekatana",
-                () -> new CatalystItem(MekaWeapons.MEKA_TANA.get())
-        );
-        TicEXItems.CATALYST_MEKA_BOW = TicEXRegistry.ITEMS_EXTENDED.register("catalyst_mekabow",
-                () -> new CatalystItem(MekaWeapons.MEKA_BOW.get())
-        );
-
-        TicEXEntities.MEKANIC_PROJECTILE = TicEXRegistry.ENTITIES.register("mekanic", () ->
-                EntityType.Builder.<MekanicProjectile>of(MekanicProjectile::new, MobCategory.MISC)
-                        .sized(0.5f, 0.5f)
-                        .setTrackingRange(10)
-                        .setUpdateInterval(20)
-                        .setShouldReceiveVelocityUpdates(false)
-                        .build(TicEX.MODID + ":mekanic_arrow")
-        );
-        TicEXItems.MEKANIC_ARROW = TicEXRegistry.ITEMS.register("mekanic_arrow", ()->new MekanicShotItem(new Item.Properties()));
-    }
-
     public static float getAmplifier(ItemStack stack){
         if(stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).isPresent()){
             IMekaGear mekaGear = stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).orElseThrow(IllegalStateException::new);
