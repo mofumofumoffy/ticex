@@ -8,7 +8,7 @@
 ## 前提mod
 
 - [Tinkers' Construct](https://modrinth.com/mod/tinkers-construct)
-- [AddonAPI v1.2.0](https://modrinth.com/mod/addonapi)
+- [AddonAPI](https://modrinth.com/mod/addonapi)
 
 ## 対応バージョン
 - forge mc1.20.1

@@ -7,7 +7,7 @@
 ## Required Mods
 
 - [Tinkers' Construct](https://modrinth.com/mod/tinkers-construct)
-- [AddonAPI v1.2.0](https://modrinth.com/mod/addonapi)
+- [AddonAPI](https://modrinth.com/mod/addonapi)
 
 ## Supported Minecraft Version
 - Forge for Minecraft 1.20.1
