@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
-import mods.flammpfeil.slashblade.client.renderer.layers.LayerMainBlade;
 import mods.flammpfeil.slashblade.client.renderer.layers.LayerSlashBlade;
 import moffy.ticex.client.providers.context.ItemRenderContext;
 import moffy.ticex.lib.context.ContextFrame;
@@ -23,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 
 @Pseudo
-@Mixin(value = LayerSlashBlade.class, remap = false, priority = 2000)
+@Mixin(targets = "mods.flammpfeil.slashblade.client.renderer.layers.LayerSlashBlade", remap = false, priority = 2000)
 public class LayerSlashBladeMixin {
     @WrapOperation(
             method = "renderHotbarItem",

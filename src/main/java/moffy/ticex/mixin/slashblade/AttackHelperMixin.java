@@ -24,7 +24,6 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
 import slimeknights.tconstruct.library.tools.context.ToolAttackContext;
-import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
 // @TODO イベント化？
@@ -32,15 +31,107 @@ import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 @Mixin(value = AttackHelper.class, remap = false)
 public abstract class AttackHelperMixin {
 
-    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"))
-    private static void setContext(LivingEntity attacker, Entity target, float comboRatio, DamageSource customDamageSource, CallbackInfo ci, @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
-        ToolAttackContext context = ToolAttackContext.attacker(attacker)
-                .hand(InteractionHand.MAIN_HAND)
-                .target(target)
-                .cooldown(1)
-                .build();
-        ItemStack blade = ticex_1_20_1$resolveItemInHand(attacker, context.getHand());
-        contextHolderRef.set(new AttackContextHolder(blade, context));
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"), require = 0)
+    private static void registerContext(LivingEntity attacker, Entity target, float comboRatio, DamageSource customDamageSource, CallbackInfo ci, @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        ticex_1_20_1$setToolContext(attacker, target, contextHolderRef);
+    }
+
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"), require = 0)
+    private static void registerContext$Older(LivingEntity attacker, Entity target, float comboRatio, CallbackInfo ci, @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        ticex_1_20_1$setToolContext(attacker, target, contextHolderRef);
+    }
+
+    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"), require = 0)
+    private static double invokeCalculateTotalDamage(double damageAmount,
+                                            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        return ticex_1_20_1$applyAttackDamage(damageAmount, contextHolderRef);
+    }
+
+    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"), require = 0)
+    private static double invokeCalculateTotalDamage$Older(double damageAmount,
+                                                     @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        return ticex_1_20_1$applyAttackDamage(damageAmount, contextHolderRef);
+    }
+
+    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateKnockback(Lnet/minecraft/world/entity/LivingEntity;)F"), require = 0)
+    private static float invokeCalculateKnockback(float knockback,
+                                        @Local(name = "baseDamage") double baseDamage,
+                                        @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        return ticex_1_20_1$applyKnockback(knockback, baseDamage, contextHolderRef);
+    }
+
+    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateKnockback(Lnet/minecraft/world/entity/LivingEntity;)F"), require = 0)
+    private static float invokeCalculateKnockback$Older(float knockback,
+                                                  @Local(name = "baseDamage") double baseDamage,
+                                                  @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        return ticex_1_20_1$applyKnockback(knockback, baseDamage, contextHolderRef);
+    }
+
+
+    @WrapOperation(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", remap = true), require = 0)
+    private static boolean invokeHurt(Entity instance,
+                                                        DamageSource pSource,
+                                                        float pAmount,
+                                                        Operation<Boolean> original,
+                                                        @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef){
+        return ticex_1_20_1$hurtWithModifiedDamageSource(instance, pSource, pAmount, original, contextHolderRef);
+    }
+
+    @WrapOperation(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", remap = true), require = 0)
+    private static boolean invokeHurt$Older(Entity instance,
+                                      DamageSource pSource,
+                                      float pAmount,
+                                      Operation<Boolean> original,
+                                      @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef){
+        return ticex_1_20_1$hurtWithModifiedDamageSource(instance, pSource, pAmount, original, contextHolderRef);
+    }
+
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handlePostAttackEffects(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER), require = 0)
+    private static void invokeHandlePostAttackEffects(
+            LivingEntity attacker,
+            Entity target,
+            float comboRatio,
+            DamageSource customDamageSource,
+            CallbackInfo ci,
+            @Local(name = "baseDamage") double baseDamage,
+            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef
+                                          ) {
+            ticex_1_20_1$applyAttackSuccess(attacker, target, comboRatio, baseDamage, contextHolderRef);
+    }
+
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handlePostAttackEffects(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER), require = 0)
+    private static void invokeHandlePostAttackEffects$Older(
+            LivingEntity attacker,
+            Entity target,
+            float comboRatio,
+            CallbackInfo ci,
+            @Local(name = "baseDamage") double baseDamage,
+            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef
+    ) {
+        ticex_1_20_1$applyAttackSuccess(attacker, target, comboRatio, baseDamage, contextHolderRef);
+    }
+
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handleFailedAttack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER), require = 0)
+    private static void invokeHandleFailedAttack(
+            LivingEntity attacker,
+            Entity target,
+            float comboRatio,
+            DamageSource customDamageSource,
+            CallbackInfo ci,
+            @Local(name = "baseDamage") double baseDamage,
+            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        ticex_1_20_1$applyAttackFailed(attacker, target, comboRatio, baseDamage, contextHolderRef);
+    }
+
+    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;F)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handleFailedAttack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER), require = 0)
+    private static void invokeHandleFailedAttack$Older(
+            LivingEntity attacker,
+            Entity target,
+            float comboRatio,
+            CallbackInfo ci,
+            @Local(name = "baseDamage") double baseDamage,
+            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+        ticex_1_20_1$applyAttackFailed(attacker, target, comboRatio, baseDamage, contextHolderRef);
     }
 
     @ModifyExpressionValue(
@@ -60,10 +151,25 @@ public abstract class AttackHelperMixin {
         return original;
     }
 
-    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateTotalDamage(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FZ)D"))
-    private static double applyAttackDamage(double damageAmount,
-                                            @Local(argsOnly = true) LivingEntity attacker,
-                                            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+    //This roundabout method is provided because some dual wielding mods apply a mixin to LivingEntity.getMainHandItem().
+    @Unique
+    private static ItemStack ticex_1_20_1$resolveItemInHand(LivingEntity attacker, InteractionHand hand){
+        return hand == InteractionHand.MAIN_HAND ? attacker.getMainHandItem() : attacker.getOffhandItem();
+    }
+
+    @Unique
+    private static void ticex_1_20_1$setToolContext(LivingEntity attacker, Entity target, LocalRef<AttackContextHolder> contextHolderRef){
+        ToolAttackContext context = ToolAttackContext.attacker(attacker)
+                .hand(InteractionHand.MAIN_HAND)
+                .target(target)
+                .cooldown(1)
+                .build();
+        ItemStack blade = ticex_1_20_1$resolveItemInHand(attacker, context.getHand());
+        contextHolderRef.set(new AttackContextHolder(blade, context));
+    }
+
+    @Unique
+    private static double ticex_1_20_1$applyAttackDamage(double damageAmount, LocalRef<AttackContextHolder> contextHolderRef){
         AttackContextHolder contextHolder = contextHolderRef.get();
         ToolAttackContext context = contextHolder.context();
         ToolStack tool = contextHolder.getTool();
@@ -78,11 +184,8 @@ public abstract class AttackHelperMixin {
         return damageAmount;
     }
 
-    @ModifyExpressionValue(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;calculateKnockback(Lnet/minecraft/world/entity/LivingEntity;)F"))
-    private static float applyKnockback(float knockback,
-                                        @Local double baseDamage,
-                                        @Local(argsOnly = true) LivingEntity attacker,
-                                        @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
+    @Unique
+    private static float ticex_1_20_1$applyKnockback(float knockback, double baseDamage, LocalRef<AttackContextHolder> contextHolderRef){
         AttackContextHolder contextHolder = contextHolderRef.get();
         ToolAttackContext context = contextHolder.context();
         ToolStack tool = contextHolder.getTool();
@@ -96,32 +199,29 @@ public abstract class AttackHelperMixin {
         return knockback;
     }
 
-    @WrapOperation(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;hurt(Lnet/minecraft/world/damagesource/DamageSource;F)Z", remap = true))
-    private static boolean hurtWithModifiedDamageSource(Entity instance,
-                                                        DamageSource pSource,
-                                                        float pAmount,
-                                                        Operation<Boolean> original,
-                                                        @Local(argsOnly = true) LivingEntity attacker,
-                                                        @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef){
+    @Unique
+    private static boolean ticex_1_20_1$hurtWithModifiedDamageSource(Entity instance,
+                                                                     DamageSource pSource,
+                                                                     float pAmount,
+                                                                     Operation<Boolean> original,
+                                                                     LocalRef<AttackContextHolder> contextHolderRef){
         AttackContextHolder contextHolder = contextHolderRef.get();
         ToolAttackContext context = contextHolder.context();
         ToolStack tool = contextHolder.getTool();
         if(tool != null) {
-            return original.call(instance, DamageSourceModifierHook.modifyDamageSource(attacker, context, pSource), pAmount);
+            return original.call(instance, DamageSourceModifierHook.modifyDamageSource(context.getAttacker(), context, pSource), pAmount);
         }
         return original.call(instance, pSource, pAmount);
     }
 
-    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handlePostAttackEffects(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER))
-    private static void applyAttackSuccess(
+    @Unique
+    private static void ticex_1_20_1$applyAttackSuccess(
             LivingEntity attacker,
             Entity target,
             float comboRatio,
-            DamageSource customDamageSource,
-            CallbackInfo ci,
-            @Local(name = "baseDamage") double baseDamage,
-            @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef
-                                          ) {
+            double baseDamage,
+            LocalRef<AttackContextHolder> contextHolderRef
+    ) {
         AttackContextHolder contextHolder = contextHolderRef.get();
         ToolAttackContext context = contextHolder.context();
         ToolStack tool = contextHolder.getTool();
@@ -132,13 +232,11 @@ public abstract class AttackHelperMixin {
         }
     }
 
-    @Inject(method = "attack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;FLnet/minecraft/world/damagesource/DamageSource;)V", at = @At(value = "INVOKE", target = "Lmods/flammpfeil/slashblade/util/AttackHelper;handleFailedAttack(Lnet/minecraft/world/entity/LivingEntity;Lnet/minecraft/world/entity/Entity;Lmods/flammpfeil/slashblade/util/AttackHelper$FireAspectResult;)V", shift = At.Shift.AFTER))
-    private static void applyAttackFailed(
+    @Unique
+    private static void ticex_1_20_1$applyAttackFailed(
             LivingEntity attacker,
             Entity target,
             float comboRatio,
-            DamageSource customDamageSource,
-            CallbackInfo ci,
             @Local(name = "baseDamage") double baseDamage,
             @Share(value = "contextHolder") LocalRef<AttackContextHolder> contextHolderRef) {
         AttackContextHolder contextHolder = contextHolderRef.get();
@@ -150,11 +248,5 @@ public abstract class AttackHelperMixin {
                 entry.getHook(ModifierHooks.MELEE_HIT).failedMeleeHit(tool, entry, context, (float) baseDamage);
             }
         }
-    }
-
-    //This roundabout method is provided because some dual wielding mods apply a mixin to LivingEntity.getMainHandItem().
-    @Unique
-    private static ItemStack ticex_1_20_1$resolveItemInHand(LivingEntity attacker, InteractionHand hand){
-        return hand == InteractionHand.MAIN_HAND ? attacker.getMainHandItem() : attacker.getOffhandItem();
     }
 }
