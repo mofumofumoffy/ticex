@@ -123,7 +123,7 @@ public class TicEXConfig {
         MORE_CONFIG.comment("- key2:\"upgrades\"/\"abilities\"/\"defence\"");
         MORE_CONFIG.comment("- value: 32-bit signed integer. (Maximum value is about 2.147G)");
         MORE_CONFIG.comment("ex. \"tconstruct:cleaver|abilities|3\"(ability slot size of tconstruct:cleaver will be set to 3)");
-        SLOTS_CONFIG = MORE_CONFIG.defineListAllowEmpty("Slots Override Settings", List.of("tconstruct:sword|upgrades|5"), o -> o instanceof String str && str.matches("[A-Za-z0-9]+:[A-Za-z0-9]+\\|[A-Za-z0-9]+\\|[0-9]+"));
+        SLOTS_CONFIG = MORE_CONFIG.defineListAllowEmpty("Slots Override Settings", List.of("tconstruct:sword|upgrades|5"), o -> o instanceof String str && str.matches("[A-Za-z0-9_]+:[A-Za-z0-9_]+\\|[A-Za-z0-9]+\\|[0-9]+"));
         MORE_CONFIG.pop();
 
         MORE_CONFIG.push("Modifier Maximum Level Settings");
@@ -131,7 +131,7 @@ public class TicEXConfig {
         MORE_CONFIG.comment("- key1:ResourceLocation of modifier");
         MORE_CONFIG.comment("- value: 32-bit signed integer. (Maximum value is about 2.147G)");
         MORE_CONFIG.comment("ex. \"tconstruct:tools/modifiers/upgrade/necrotic|10\"(maximum level of tconstruct:tools/modifiers/upgrade/necrotic will be set to 10)");
-        MODIFIER_CONFIG = MORE_CONFIG.defineListAllowEmpty("Maximum Level of Modifiers", List.of("tconstruct:tools/modifiers/upgrade/reinforced|7"), o -> o instanceof String str && str.matches("[A-Za-z0-9]+:[A-Za-z0-9/]+\\|[0-9]+"));
+        MODIFIER_CONFIG = MORE_CONFIG.defineListAllowEmpty("Maximum Level of Modifiers", List.of("tconstruct:tools/modifiers/upgrade/reinforced|7"), o -> o instanceof String str && str.matches("[A-Za-z0-9_]+:[A-Za-z0-9/_]+\\|[0-9]+"));
         MORE_CONFIG.pop();
         MORE_CONFIG.push("Catalyst Settings");
         SHOULD_CONSUME_SLASHBLADE = MORE_CONFIG.comment("If set to true, the catalyst will consume the Slashblade upon use.")
