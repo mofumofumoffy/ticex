@@ -61,6 +61,7 @@ public class ModifierDeflection extends NoLevelsModifier implements MeleeDamageM
             Player attacker = context.getPlayerAttacker();
 
             if(target instanceof Player && target.getServer() != null && !target.getServer().isPvpAllowed()){
+                firstHurt.set(false);
                 return 0;
             }
 
@@ -76,6 +77,7 @@ public class ModifierDeflection extends NoLevelsModifier implements MeleeDamageM
                 }
 
                 if(target.getHealth() <= 0){
+                    firstHurt.set(false);
                     return 0;
                 }
 
