@@ -95,34 +95,6 @@ public class TicEXMekanismEvent {
             alternativeItem.getAttributeModifiers(slot, stack).forEach((attribute, attributeModifier) -> {
                 event.addModifier(attribute, new AttributeModifier(WEAPON_BONUS, "module bonus", attributeModifier.getAmount(), attributeModifier.getOperation()));
             });
-
-            /*IMekaGear mekaGear = stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).orElseThrow(IllegalStateException::new);
-            if (slot == EquipmentSlot.MAINHAND) {
-                int unitDamage = 0;
-                IModule<ModuleAttackAmplificationUnit> attackAmplificationUnit = mekaGear.getModule(stack, MekanismModules.ATTACK_AMPLIFICATION_UNIT);
-                if (attackAmplificationUnit != null && attackAmplificationUnit.isEnabled()) {
-
-                    unitDamage = attackAmplificationUnit.getCustomInstance().getDamage();
-                    if (unitDamage > 0) {
-                        FloatingLong energyCost = MekanismConfig.gear.mekaToolEnergyUsageWeapon.get().multiply(unitDamage / 4D);
-                        IEnergyContainer energyContainer = StorageUtils.getEnergyContainer(stack, 0);
-                        FloatingLong energy = energyContainer == null ? FloatingLong.ZERO : energyContainer.getEnergy();
-                        if (energyCost.smallerThan(energy)) {
-                            double bonusDamage = unitDamage * energy.divideToLevel(energyCost);
-                            if (bonusDamage > 0) {
-                                ImmutableMultimap.Builder<Attribute, AttributeModifier> builder = ImmutableMultimap.builder();
-                                builder.put(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_DAMAGE_ADDITION, "Weapon modifier",
-                                        bonusDamage, AttributeModifier.Operation.ADDITION));
-                                builder.build().forEach(event::addModifier);
-                                return;
-                            }
-                        }
-                    }
-                }
-                if(ModList.get().isLoaded("mekaweapons")){
-                    event.addModifier(Attributes.ATTACK_DAMAGE, new AttributeModifier(ATTACK_DAMAGE_AMPLIFIER, "Weapon amplifier", TicEXMekanismWeaponsUtils.getAmplifier(stack), AttributeModifier.Operation.MULTIPLY_BASE));
-                }
-            }*/
         }
     }
 
@@ -232,17 +204,6 @@ public class TicEXMekanismEvent {
             }
         }
 
-        ItemStack legs = player.getItemBySlot(EquipmentSlot.LEGS);
-        if (!legs.isEmpty() && IModuleHelper.INSTANCE.isEnabled(legs, MekanismModules.GYROSCOPIC_STABILIZATION_UNIT)) {
-            if (player.isEyeInFluidType(ForgeMod.WATER_TYPE.get()) && !EnchantmentHelper.hasAquaAffinity(player)) {
-                speed *= 5.0F;
-            }
-
-            if (!player.onGround()) {
-                speed *= 5.0F;
-            }
-        }
-
         event.setNewSpeed(speed);
     }
 
@@ -310,8 +271,6 @@ public class TicEXMekanismEvent {
                 }
             }
         }
-
-        Mekanism.playerState.updateFlightInfo(player);
     }
 
     private static ItemStack getActiveJetpack(LivingEntity entity) {
@@ -474,8 +433,6 @@ public class TicEXMekanismEvent {
 
 
         if (minecraft.level != null && minecraft.player != null && !minecraft.isPaused()) {
-
-            RadiationManager.get().tickClient(minecraft.player);
 
             UUID playerUUID = minecraft.player.getUUID();
             ItemStack jetpack = getActiveJetpack(minecraft.player);
