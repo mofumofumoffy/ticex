@@ -58,6 +58,7 @@ import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.NotNull;
 import slimeknights.mantle.client.TooltipKey;
+import slimeknights.tconstruct.TConstruct;
 import slimeknights.tconstruct.library.modifiers.Modifier;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -193,7 +194,7 @@ public class ModifierEvolved
                                 false
                         );
                         hurt(player, target, opStorage, stack, Math.min(extracted, attackDamage));
-                        double aoe = getAttackAoe(host);
+                        double aoe = getAttackAoe(host) + tool.getVolatileData().getInt(TConstruct.getResource("expanded"));
                         if (!context.isExtraAttack() && aoe > 0 && target instanceof LivingEntity) {
                             dealAOEDamage(
                                     tool,
@@ -405,6 +406,8 @@ public class ModifierEvolved
                                 aoeSafe = propertyProvider.getBool("aoe_safe").getValue();
                             }
                         }
+
+                        aoe += tool.getVolatileData().getInt(TConstruct.getResource("expanded"));
 
                         breakAOEBlocks(
                                 tool,
