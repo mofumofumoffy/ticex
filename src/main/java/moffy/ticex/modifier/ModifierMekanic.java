@@ -302,6 +302,7 @@ public class ModifierMekanic extends NoLevelsModifier
                 FloatingLong energyAvailable = Objects.requireNonNull(energyContainer).extract(energyRequired, Action.SIMULATE, AutomationType.MANUAL);
                 if (energyAvailable.smallerThan(energyRequired)) {
                     breakSpeed.setNewSpeed(MekanismConfig.gear.mekaToolBaseEfficiency.get() * energyAvailable.divide(energyRequired).floatValue());
+                    return;
                 }
                 IModule<ModuleExcavationEscalationUnit> module = mekaGear.getModule(stack, MekanismModules.EXCAVATION_ESCALATION_UNIT);
                 breakSpeed.setNewSpeed(module == null || !module.isEnabled() ? MekanismConfig.gear.mekaToolBaseEfficiency.get() : module.getCustomInstance().getEfficiency());
