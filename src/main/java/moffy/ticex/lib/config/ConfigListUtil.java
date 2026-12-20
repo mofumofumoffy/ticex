@@ -1,6 +1,7 @@
 package moffy.ticex.lib.config;
 
 import java.util.*;
+import java.util.function.BiPredicate;
 
 public class ConfigListUtil {
 
@@ -59,13 +60,17 @@ public class ConfigListUtil {
     }
 
     public static Optional<Integer> getConfiguredValue(List<? extends String> list, Object ...keys){
+        return getConfiguredValue(list, String::equals, keys);
+    }
+
+    public static Optional<Integer> getConfiguredValue(List<? extends String> list, BiPredicate<String, String> matcher, Object ...keys){
         try{
             for(String line : list){
                 String[] parsedLine = line.split("\\|");
                 if(keys.length == parsedLine.length - 1){
                     boolean matched = true;
                     for(int i = 0; i < keys.length; i++){
-                        if(!keys[i].toString().equals(parsedLine[i])){
+                        if(!matcher.test(parsedLine[i], keys[i].toString())){
                             matched = false;
                             break;
                         }

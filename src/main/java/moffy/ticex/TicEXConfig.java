@@ -130,8 +130,8 @@ public class TicEXConfig {
         MORE_CONFIG.comment("The format for these is \"key|value\".");
         MORE_CONFIG.comment("- key1:ResourceLocation of modifier");
         MORE_CONFIG.comment("- value: 32-bit signed integer. (Maximum value is about 2.147G)");
-        MORE_CONFIG.comment("ex. \"tconstruct:tools/modifiers/upgrade/necrotic|10\"(maximum level of tconstruct:tools/modifiers/upgrade/necrotic will be set to 10)");
-        MODIFIER_CONFIG = MORE_CONFIG.defineListAllowEmpty("Maximum Level of Modifiers", List.of("tconstruct:tools/modifiers/upgrade/reinforced|7"), o -> o instanceof String str && str.matches("[A-Za-z0-9_]+:[A-Za-z0-9/_]+\\|[0-9]+"));
+        MORE_CONFIG.comment("ex. \"tconstruct:necrotic|10\"(maximum level of tconstruct:necrotic will be set to 10)");
+        MODIFIER_CONFIG = MORE_CONFIG.defineListAllowEmpty("Maximum Level of Modifiers", List.of("tconstruct:reinforced|7"), o -> o instanceof String str && str.matches("[A-Za-z0-9_]+:[A-Za-z0-9_]+\\|[0-9]+"));
         MORE_CONFIG.pop();
         MORE_CONFIG.push("Catalyst Settings");
         SHOULD_CONSUME_SLASHBLADE = MORE_CONFIG.comment("If set to true, the catalyst will consume the Slashblade upon use.")
