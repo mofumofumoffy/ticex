@@ -9,7 +9,6 @@ import org.jetbrains.annotations.NotNull;
 import slimeknights.mantle.data.loadable.Loadable;
 import slimeknights.mantle.data.loadable.field.LoadableField;
 import slimeknights.mantle.util.typed.TypedMap;
-import slimeknights.tconstruct.library.json.IntRange;
 
 import java.util.function.BiFunction;
 import java.util.function.Function;
@@ -79,9 +78,9 @@ public record ProudSoulInfo(
         }
 
         public void toNetwork(FriendlyByteBuf friendlyByteBuf, ProudSoulInfo proudSoulInfo){
-            friendlyByteBuf.writeInt(proudSoulInfo.amount);
-            friendlyByteBuf.writeInt(proudSoulInfo.refineBonus);
-            friendlyByteBuf.writeInt(proudSoulInfo.killCountBonus);
+            friendlyByteBuf.writeVarInt(proudSoulInfo.amount);
+            friendlyByteBuf.writeVarInt(proudSoulInfo.refineBonus);
+            friendlyByteBuf.writeVarInt(proudSoulInfo.killCountBonus);
             friendlyByteBuf.writeFloat(proudSoulInfo.enchantmentProbability);
         }
 
