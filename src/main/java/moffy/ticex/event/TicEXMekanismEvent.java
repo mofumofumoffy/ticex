@@ -239,8 +239,6 @@ public class TicEXMekanismEvent {
     }
 
     private static void tickEnd(Player player) {
-        Mekanism.playerState.updateStepAssist(player);
-        Mekanism.playerState.updateSwimBoost(player);
         if (player instanceof ServerPlayer serverPlayer) {
             RadiationManager.get().tickServer(serverPlayer);
         }
