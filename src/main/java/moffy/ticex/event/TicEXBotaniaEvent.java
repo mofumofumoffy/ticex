@@ -29,7 +29,7 @@ public class TicEXBotaniaEvent {
     public static void onCritical(CriticalHitEvent event) {
         Player player = event.getEntity();
         Entity entity = event.getTarget();
-        if (!player.level().isClientSide()) {
+        if (!player.level().isClientSide() && event.isVanillaCritical()) {
             criticalFlag.put(player.getUUID(), true);
             for (ItemStack armorStack : player.getArmorSlots()) {
                 if (armorStack.getItem() instanceof IModifiable) {
