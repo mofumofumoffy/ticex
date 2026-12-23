@@ -55,7 +55,7 @@ public class ModifierHurricane
     private static final UUID MOVEMENT_SPEED_MODIFIER_UUID = UUID.fromString("A4334312-DFF8-4582-9F4F-62AD0C070475");
 
     private static final UUID STEP_ASSIST_MODIFIER_UUID = UUID.fromString("4726C09D-FD86-46D0-92DD-49ED952A12D2");
-    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("39377487-3632-4a51-9128-6c211265b7c5");
+    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("b6aa2867-850f-41d7-9c47-f50db58a3d09");
     public static final ResourceLocation HURRICANE_DATA = TicEX.getResource("hurricane");
     private static final AttributeModifier STEP_ASSIST = new AttributeModifier(
             STEP_ASSIST_MODIFIER_UUID,

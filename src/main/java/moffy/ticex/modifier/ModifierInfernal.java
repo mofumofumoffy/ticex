@@ -33,7 +33,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 
 public class ModifierInfernal extends NoLevelsModifier implements InventoryTickModifierHook, TooltipModifierHook, AttributesModifierHook {
 
-    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("39377487-3632-4a51-9128-6c211265b7c5");
+    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("d8b1922a-f5d2-4c33-8ca1-3db4951f4377");
 
     @Override
     protected void registerHooks(Builder hookBuilder) {

@@ -35,7 +35,7 @@ import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 public class ModifierGravitiy extends NoLevelsModifier implements InventoryTickModifierHook, TooltipModifierHook, AttributesModifierHook {
 
     private final Map<Integer, Long> lastJumpTracker = new HashMap<>();
-    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("39377487-3632-4a51-9128-6c211265b7c5");
+    public static final UUID ATTRIBUTE_MODIFIER_UUID = UUID.fromString("3ae6e8e8-fd48-42e1-8ba9-ce0ce6f3ebbc");
 
     @Override
     protected void registerHooks(Builder hookBuilder) {

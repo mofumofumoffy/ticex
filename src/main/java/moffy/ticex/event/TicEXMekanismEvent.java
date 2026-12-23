@@ -1,6 +1,7 @@
 package moffy.ticex.event;
 
-import com.google.common.collect.ImmutableMultimap;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.energy.IEnergyContainer;
@@ -21,14 +22,12 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IBlastingItem;
 import mekanism.common.content.gear.mekasuit.ModuleHydraulicPropulsionUnit;
 import mekanism.common.content.gear.mekasuit.ModuleLocomotiveBoostingUnit;
-import mekanism.common.content.gear.mekatool.ModuleAttackAmplificationUnit;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.item.interfaces.IJetpackItem;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.registries.MekanismGameEvents;
 import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.StorageUtils;
-import moffy.ticex.TicEX;
 import moffy.ticex.caps.mekanism.MekaArmorGearCapability;
 import moffy.ticex.client.modules.mekanism.MekaPlateModelCache;
 import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
@@ -43,23 +42,20 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.util.Mth;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.ai.attributes.Attribute;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
-import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.client.event.EntityRenderersEvent;
 import net.minecraftforge.client.event.ModelEvent;
 import net.minecraftforge.client.event.ModelEvent.BakingCompleted;
-import net.minecraftforge.common.ForgeMod;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
@@ -78,23 +74,36 @@ import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
 
 import javax.annotation.Nullable;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.UUID;
+import java.time.Duration;
+import java.util.*;
 import java.util.function.Predicate;
 
 public class TicEXMekanismEvent {
-    public static final UUID WEAPON_BONUS = UUID.fromString("435fee9c-f619-40fd-96a3-f9a7d75ec04a");
+    private static final Cache<ItemStack, Map<UUID, UUID>> STACK_ATTRIBUTE_CACHE = CacheBuilder.newBuilder().expireAfterAccess(Duration.ofSeconds(30))
+                                                                                        .weakKeys()
+                                                                                        .build();
 
     public static void onModifyAttribute(ItemAttributeModifierEvent event){
         ItemStack stack = event.getItemStack();
         EquipmentSlot slot = event.getSlotType();
         if(stack.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY).isPresent()){
+            if(STACK_ATTRIBUTE_CACHE.getIfPresent(stack) == null){
+                STACK_ATTRIBUTE_CACHE.put(stack, new HashMap<>());
+            }
+            Map<UUID, UUID> uuidReplacer = STACK_ATTRIBUTE_CACHE.getIfPresent(stack);
             Item alternativeItem = TiCEXMekanismUtils.getAlternativeItem(stack);
-            alternativeItem.getAttributeModifiers(slot, stack).forEach((attribute, attributeModifier) -> {
-                event.addModifier(attribute, new AttributeModifier(WEAPON_BONUS, "module bonus", attributeModifier.getAmount(), attributeModifier.getOperation()));
-            });
+            if(uuidReplacer != null){
+                alternativeItem.getAttributeModifiers(slot, stack).forEach((attribute, attributeModifier) -> {
+                    UUID alternativeModifierId;
+                    if(uuidReplacer.containsKey(attributeModifier.getId())){
+                        alternativeModifierId = uuidReplacer.get(attributeModifier.getId());
+                    } else {
+                        alternativeModifierId = Mth.createInsecureUUID();
+                        uuidReplacer.put(attributeModifier.getId(), alternativeModifierId);
+                    }
+                    event.addModifier(attribute, new AttributeModifier(alternativeModifierId, "module bonus", attributeModifier.getAmount(), attributeModifier.getOperation()));
+                });
+            }
         }
     }
 
