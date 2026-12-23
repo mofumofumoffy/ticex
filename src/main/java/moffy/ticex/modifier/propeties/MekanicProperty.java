@@ -2,23 +2,14 @@ package moffy.ticex.modifier.propeties;
 
 import dan200.computercraft.api.lua.ILuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiFunction;
-
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleHelper;
 import mekanism.api.gear.ModuleData;
 import mekanism.api.gear.config.*;
-import mekanism.client.sound.SoundHandler;
 import mekanism.common.capabilities.Capabilities;
 import mekanism.common.content.gear.ModuleConfigItem;
-import mekanism.common.registries.MekanismSounds;
 import moffy.ticex.TicEX;
-import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
-import moffy.ticex.lib.modules.mekanism.interfaces.IMekaGear;
 import moffy.ticex.network.mekanism.ConfigSyncToClientPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +17,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 public class MekanicProperty {
 
@@ -171,6 +167,5 @@ public class MekanicProperty {
                 )
             );
         }
-        SoundHandler.playSound(MekanismSounds.HYDRAULIC);
     }
 }
