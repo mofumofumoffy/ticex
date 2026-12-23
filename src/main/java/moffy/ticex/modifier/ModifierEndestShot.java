@@ -1,14 +1,15 @@
 package moffy.ticex.modifier;
 
 import committee.nova.mods.avaritia.common.entity.GapingVoidEntity;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.modifiers.ModifierHooks;
@@ -30,73 +31,70 @@ public class ModifierEndestShot extends NoLevelsModifier implements ProjectileHi
         return 65;
     }
 
-    @Override
-    public boolean onProjectileHitEntity(
-            ModifierNBT modifiers,
-            ModDataNBT persistentData,
-            ModifierEntry modifier,
-            Projectile projectile,
-            EntityHitResult hit,
-            @Nullable LivingEntity attacker,
-            @Nullable LivingEntity target
-    ) {
-        if (!projectile.level().isClientSide) {
-            GapingVoidEntity ent;
-            if (attacker != null) {
-                ent = new GapingVoidEntity(attacker.level(), attacker);
-                Direction dir = target.getDirection();
-                Vec3 offset = Vec3.ZERO;
-                if (dir != null) {
-                    offset = new Vec3((double) dir.getStepX(), (double) dir.getStepY(), (double) dir.getStepZ());
-                }
+    private static void spawnGapingVoidEntity(@NotNull Projectile projectile, LivingEntity owner, Level level, Direction dir, Vec3 pos) {
+        GapingVoidEntity ent = new GapingVoidEntity(level, owner);
+        Vec3 offset = new Vec3(dir.getStepX(), dir.getStepY(), dir.getStepZ());
 
-                ent.moveTo(
-                        target.getX() + offset.x * 0.25,
-                        target.getY() + offset.y * 0.25,
-                        target.getZ() + offset.z * 0.25,
-                        target.getYRot(),
-                        0.0F
-                );
-                projectile.level().addFreshEntity(ent);
-            }
-
-            projectile.remove(Entity.RemovalReason.KILLED);
-        }
-        return ProjectileHitModifierHook.super.onProjectileHitEntity(modifiers, persistentData, modifier, projectile, hit, attacker, target);
+        ent.moveTo(
+                pos.x + offset.x * 0.25,
+                pos.y + offset.y * 0.25,
+                pos.z + offset.z * 0.25,
+                projectile.getYRot(),
+                0.0F
+        );
+        level.addFreshEntity(ent);
     }
 
     @Override
-    public void onProjectileHitBlock(
-            ModifierNBT modifiers,
-            ModDataNBT persistentData,
-            ModifierEntry modifier,
-            Projectile projectile,
-            BlockHitResult hit,
-            @Nullable LivingEntity attacker
+    public boolean onProjectileHitEntity(
+            @NotNull ModifierNBT modifiers,
+            @NotNull ModDataNBT persistentData,
+            @NotNull ModifierEntry modifier,
+            @NotNull Projectile projectile,
+            @NotNull EntityHitResult hit,
+            @Nullable LivingEntity attacker,
+            @Nullable LivingEntity target,
+            boolean notBlocked
     ) {
-        ProjectileHitModifierHook.super.onProjectileHitBlock(modifiers, persistentData, modifier, projectile, hit, attacker);
-        BlockPos pos = hit.getBlockPos();
-        if (!projectile.level().isClientSide) {
-            GapingVoidEntity ent;
-            if (attacker != null) {
-                ent = new GapingVoidEntity(projectile.level(), attacker);
-                Direction dir = hit.getDirection();
-                Vec3 offset = Vec3.ZERO;
-                if (dir != null) {
-                    offset = new Vec3((double) dir.getStepX(), (double) dir.getStepY(), (double) dir.getStepZ());
-                }
+        if(!notBlocked) return false;
 
-                ent.moveTo(
-                        (double) pos.getX() + offset.x * 0.25,
-                        (double) pos.getY() + offset.y * 0.25,
-                        (double) pos.getZ() + offset.z * 0.25,
-                        projectile.getYRot(),
-                        0.0F
-                );
-                projectile.level().addFreshEntity(ent);
+        if (!projectile.level().isClientSide) {
+            if (attacker != null && target != null) {
+                Direction dir = target.getDirection();
+                Level level = attacker.level();
+                Vec3 pos = target.position();
+
+                spawnGapingVoidEntity(projectile, target, level, dir, pos);
             }
 
             projectile.remove(Entity.RemovalReason.KILLED);
         }
+
+        return false;
+    }
+
+    @Override
+    public boolean onProjectileHitsBlock(
+            @NotNull ModifierNBT modifiers,
+            @NotNull ModDataNBT persistentData,
+            @NotNull ModifierEntry modifier,
+            @NotNull Projectile projectile,
+            @NotNull BlockHitResult hit,
+            LivingEntity owner
+    ) {
+        if (!projectile.level().isClientSide) {
+            if (owner != null) {
+                Direction dir = hit.getDirection();
+                Level level = projectile.level();
+                Vec3 pos = hit.getLocation();
+
+                spawnGapingVoidEntity(projectile, owner, level, dir, pos);
+            }
+
+            projectile.remove(Entity.RemovalReason.KILLED);
+
+        }
+
+        return false;
     }
 }
