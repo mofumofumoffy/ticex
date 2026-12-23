@@ -23,10 +23,10 @@ public class AbstractModifierRecipeMixin {
     private final String ticex_1_20_1$ABILITY = "tools/modifiers/ability/";
 
     @Unique
-    private final String ticex_1_20_1$SLOTLESS = "tools/modifiers/slotless";
+    private final String ticex_1_20_1$SLOTLESS = "tools/modifiers/slotless/";
 
     @Unique
-    private final String ticex_1_20_1$DEFENCE = "tools/modifiers/defence/";
+    private final String ticex_1_20_1$DEFENSE = "tools/modifiers/defense/";
 
     @Unique
     private final String ticex_1_20_1$COMPAT = "tools/modifiers/compat/";
@@ -45,7 +45,7 @@ public class AbstractModifierRecipeMixin {
                                 String path = loc[1];
 
                                 return listItem.equals(nameSpace + ":" + ticex_1_20_1$UPGRADE + path)
-                                        || listItem.equals(nameSpace + ":" + ticex_1_20_1$DEFENCE + path)
+                                        || listItem.equals(nameSpace + ":" + ticex_1_20_1$DEFENSE + path)
                                         || listItem.equals(nameSpace + ":" + ticex_1_20_1$ABILITY + path)
                                         || listItem.equals(nameSpace + ":" + ticex_1_20_1$SLOTLESS + path)
                                         || listItem.equals(nameSpace + ":" + ticex_1_20_1$COMPAT + path);
