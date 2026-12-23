@@ -100,26 +100,26 @@ public class MekanicProperty {
                                 succeed = true;
                                 break;
                             } else if (
-                                newValue instanceof Integer colorValue &&
+                                newValue instanceof Number colorValue &&
                                 configItem.getData() instanceof ModuleColorData colorData
                             ) {
                                 int finalI1 = i;
                                 LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                    colorData.set(colorValue);
+                                    colorData.set(colorValue.intValue());
                                     module.save(null);
-                                    sendUpdatePacket(user, stack, module.getData(), finalI1, colorData, colorValue);
+                                    sendUpdatePacket(user, stack, module.getData(), finalI1, colorData, colorValue.intValue());
                                 });
                                 succeed = true;
                                 break;
                             } else if (
-                                newValue instanceof Integer integerValue &&
+                                newValue instanceof Number integerValue &&
                                 configItem.getData() instanceof ModuleIntegerData integerData
                             ) {
                                 int finalI2 = i;
                                 LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                    integerData.set(integerValue);
+                                    integerData.set(integerValue.intValue());
                                     module.save(null);
-                                    sendUpdatePacket(user, stack, module.getData(), finalI2, integerData, integerValue);
+                                    sendUpdatePacket(user, stack, module.getData(), finalI2, integerData, integerValue.intValue());
                                 });
                                 succeed = true;
                                 break;
