@@ -395,7 +395,7 @@ public class ModifierMekanic extends NoLevelsModifier
     }
 
     @Override
-    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float v, float v1) {
+    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float baseDamage, float damage) {
         if(iToolStackView instanceof ToolStack toolStack){
             ItemStack stack = toolStack.createStack();
             return TicEXUtils.capabilityIfPresent(stack, MekaGearCapability.MEKA_GEAR_CAPABILITY, mekaGear -> {
@@ -410,20 +410,17 @@ public class ModifierMekanic extends NoLevelsModifier
                         FloatingLong energyCost = MekanismConfig.gear.mekaToolEnergyUsageWeapon.get().multiply(unitDamage / 4D);
                         FloatingLong energy = energyContainer == null ? FloatingLong.ZERO : energyContainer.getEnergy();
                         if (energy.smallerThan(energyCost)) {
-                            double bonusDamage = unitDamage * energy.divideToLevel(energyCost);
-                            if(bonusDamage > 0){
-                                return v1 + (float) bonusDamage;
-                            }
+                            return damage * (float) energy.divideToLevel(energyCost);
                         }
                     }
                 }
                 if(ModList.get().isLoaded("mekaweapons")){
-                    return v1 * (TicEXMekanismWeaponsUtils.getAmplifier(stack) + 1);
+                    return damage * (TicEXMekanismWeaponsUtils.getAmplifier(stack) + 1);
                 }
-                return v1;
-            }, v1);
+                return damage;
+            }, damage);
         }
-        return v1;
+        return damage;
     }
 
     @Override
