@@ -28,7 +28,6 @@ import mekanism.common.tags.MekanismTags;
 import mekanism.common.util.ItemDataUtils;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.StorageUtils;
-import moffy.ticex.TicEX;
 import moffy.ticex.caps.mekanism.MekanicArrowCapability;
 import moffy.ticex.lib.hook.EmbossmentModifierHook;
 import moffy.ticex.lib.hook.ProvidePropertyModifierHook;
@@ -366,7 +365,6 @@ public class ModifierMekanic extends NoLevelsModifier
 
                             Object2IntMap<BlockPos> veinedBlocks = getVeinedBlocks(mekaGear, world, stack, blocks, oreTracker);
                             if (!veinedBlocks.isEmpty()) {
-                                TicEX.LOGGER.info("{}", veinedBlocks.size());
                                 FloatingLong baseDestroyEnergy = getDestroyEnergy(silk);
                                 veinedBlocks.forEach((pos1, integer) -> {
                                     ToolHarvestLogic.breakExtraBlock(toolStack, stack, toolHarvestContext.forPosition(pos1, world.getBlockState(pos1)));
