@@ -20,7 +20,6 @@ import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IBlastingItem;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.item.interfaces.IJetpackItem;
-import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.registries.MekanismGameEvents;
 import mekanism.common.util.StorageUtils;
 import moffy.ticex.caps.mekanism.MekaArmorGearCapability;
@@ -211,10 +210,6 @@ public class TicEXMekanismEvent {
     }
 
     private static void tickEnd(Player player) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            RadiationManager.get().tickServer(serverPlayer);
-        }
-
         ItemStack currentItem = player.getInventory().getSelected();
         LazyOptional<IMekaGear> mekaGearLazyOptional = currentItem.getCapability(MekaGearCapability.MEKA_GEAR_CAPABILITY);
         if(mekaGearLazyOptional.isPresent()){
