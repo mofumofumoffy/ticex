@@ -85,15 +85,16 @@ public class ProudSoulAdditionRecipe  extends AbstractModifierRecipe {
         ToolStack tool = inv.getTinkerable();
         ModifierId modifier = TicEXModifiers.PROUD_MODIFIER.getId();
 
-        if (tool.getModifierLevel(modifier) > 0) {
-            tool.removeModifier(TicEXModifiers.PROUD_MODIFIER.getId(), tool.getModifierLevel(modifier));
-        }
         var commonError = this.validatePrerequisites(tool);
         if (commonError != null) {
             return RecipeResult.failure(commonError);
         } else {
 
             tool = tool.copy();
+
+            if (tool.getModifierLevel(modifier) > 0) {
+                tool.removeModifier(TicEXModifiers.PROUD_MODIFIER.getId(), tool.getModifierLevel(modifier));
+            }
 
             Component error = tool.tryValidate();
             if (error != null) {
@@ -103,6 +104,7 @@ public class ProudSoulAdditionRecipe  extends AbstractModifierRecipe {
             tool.getModifierLevel(modifier);
 
             ItemStack resultStack = tool.createStack();
+
 
             for (int i = 0; i < inv.getInputCount(); i++) {
                 ItemStack input = inv.getInput(i);

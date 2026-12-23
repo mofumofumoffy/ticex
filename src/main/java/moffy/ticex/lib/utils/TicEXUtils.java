@@ -103,7 +103,7 @@ public class TicEXUtils {
 
         for (int i = 0; i < inv.getInputCount(); i++) {
             ItemStack input = inv.getInput(i);
-            if (input.getOrCreateTag().contains("embossed")) {
+            if (input.hasTag() && Objects.requireNonNull(input.getTag()).contains("embossed")) {
                 containsCatalyst = true;
                 CompoundTag embossedTag = Objects.requireNonNull(input.getTag()).getCompound("embossed");
                 CompoundTag tagTmp = embossedTag.copy();
