@@ -6,8 +6,6 @@ import mekanism.api.Action;
 import mekanism.api.AutomationType;
 import mekanism.api.energy.IEnergyContainer;
 import mekanism.api.functions.FloatSupplier;
-import mekanism.api.gear.IModule;
-import mekanism.api.gear.IModuleHelper;
 import mekanism.api.math.FloatingLong;
 import mekanism.api.math.FloatingLongSupplier;
 import mekanism.api.text.EnumColor;
@@ -20,13 +18,10 @@ import mekanism.common.MekanismLang;
 import mekanism.common.base.KeySync;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IBlastingItem;
-import mekanism.common.content.gear.mekasuit.ModuleHydraulicPropulsionUnit;
-import mekanism.common.content.gear.mekasuit.ModuleLocomotiveBoostingUnit;
 import mekanism.common.integration.curios.CuriosIntegration;
 import mekanism.common.item.interfaces.IJetpackItem;
 import mekanism.common.lib.radiation.RadiationManager;
 import mekanism.common.registries.MekanismGameEvents;
-import mekanism.common.registries.MekanismModules;
 import mekanism.common.util.StorageUtils;
 import moffy.ticex.caps.mekanism.MekaArmorGearCapability;
 import moffy.ticex.client.modules.mekanism.MekaPlateModelCache;
@@ -61,7 +56,6 @@ import net.minecraftforge.common.util.LazyOptional;
 import net.minecraftforge.event.ItemAttributeModifierEvent;
 import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.living.LivingAttackEvent;
-import net.minecraftforge.event.entity.living.LivingEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
 import net.minecraftforge.event.entity.player.ItemTooltipEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
@@ -214,37 +208,6 @@ public class TicEXMekanismEvent {
         }
 
         event.setNewSpeed(speed);
-    }
-
-    public static void onLivingJump(LivingEvent.LivingJumpEvent event) {
-        if (event.getEntity() instanceof Player player) {
-            if (player.getAbilities().flying) return;
-
-            IModule<ModuleHydraulicPropulsionUnit> module = IModuleHelper.INSTANCE.load(
-                    player.getItemBySlot(EquipmentSlot.FEET),
-                    MekanismModules.HYDRAULIC_PROPULSION_UNIT
-            );
-            if (module != null && module.isEnabled() && Mekanism.keyMap.has(player.getUUID(), KeySync.BOOST)) {
-                float boost = module.getCustomInstance().getBoost();
-                FloatingLong usage = MekanismConfig.gear.mekaSuitBaseJumpEnergyUsage.get().multiply(boost / 0.1F);
-                IEnergyContainer energyContainer = module.getEnergyContainer();
-                if (module.canUseEnergy(player, energyContainer, usage, false)) {
-                    IModule<ModuleLocomotiveBoostingUnit> boostModule = IModuleHelper.INSTANCE.load(
-                            player.getItemBySlot(EquipmentSlot.LEGS),
-                            MekanismModules.LOCOMOTIVE_BOOSTING_UNIT
-                    );
-                    if (
-                            boostModule != null &&
-                                    boostModule.isEnabled() &&
-                                    boostModule.getCustomInstance().canFunction(boostModule, player)
-                    ) {
-                        boost = (float) Math.sqrt(boost);
-                    }
-                    player.setDeltaMovement(player.getDeltaMovement().add(0, boost, 0));
-                    module.useEnergy(player, energyContainer, usage, true);
-                }
-            }
-        }
     }
 
     private static void tickEnd(Player player) {
@@ -434,8 +397,6 @@ public class TicEXMekanismEvent {
 
     @OnlyIn(Dist.CLIENT)
     public static void tickStart() {
-        MekanismClient.ticksPassed++;
-
         Minecraft minecraft = Minecraft.getInstance();
 
 
