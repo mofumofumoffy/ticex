@@ -5,25 +5,21 @@ import mekanism.api.gear.ModuleData;
 import mekanism.api.gear.config.*;
 import mekanism.api.math.MathUtils;
 import mekanism.client.sound.SoundHandler;
-import mekanism.common.Mekanism;
 import mekanism.common.content.gear.IModuleContainerItem;
 import mekanism.common.content.gear.ModuleConfigItem;
 import mekanism.common.content.gear.ModuleHelper;
-import mekanism.common.network.to_server.PacketUpdateModuleSettings;
 import mekanism.common.registries.MekanismSounds;
 import moffy.ticex.network.TicEXPacket;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.item.ArmorItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.api.distmarker.OnlyIn;
 import net.minecraftforge.network.NetworkEvent;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
@@ -43,7 +39,7 @@ public class ConfigSyncToClientPacket extends TicEXPacket.ClientBoundPacket {
         Object newValue
     ) {
         if (configData instanceof ModuleEnumData<?>) {
-            return new ConfigSyncToClientPacket(moduleType, slot, configIndex, ModuleDataType.ENUM, newValue);
+            return new ConfigSyncToClientPacket(moduleType, slot, configIndex, ModuleDataType.ENUM, ((Enum<?>) newValue).ordinal());
         }
         for (ModuleDataType type : ModuleDataType.VALUES) {
             if (type.typeMatches(configData)) {
@@ -101,36 +97,36 @@ public class ConfigSyncToClientPacket extends TicEXPacket.ClientBoundPacket {
         }
     }
 
+    @SuppressWarnings("unchecked")
+    private static <T> void setValue(ModuleConfigItem<T> moduleConfigItem, ModuleDataType dataType, Object value) {
+        ModuleConfigData<T> configData = moduleConfigItem.getData();
+        if (configData instanceof ModuleEnumData<?> moduleEnumData && dataType == ModuleDataType.ENUM) {
+            moduleConfigItem.set((T) MathUtils.getByIndexMod(moduleEnumData.getEnums(), (int) value));
+        } else if (dataType.typeMatches(configData)) {
+            moduleConfigItem.set((T) value);
+        }
+    }
+
     @OnlyIn(Dist.CLIENT)
     public void handle(Supplier<NetworkEvent.Context> contextSupplier) {
         NetworkEvent.Context context = contextSupplier.get();
         context.enqueueWork(() -> {
             Player player = Minecraft.getInstance().player;
-            if(player != null){
-                ItemStack stack = player.getItemBySlot(slot);
-                if (!stack.isEmpty() && stack.getItem() instanceof IModuleContainerItem) {
-                    mekanism.common.content.gear.Module<?> module = ModuleHelper.get().load(stack, moduleType);
-                    if (module != null) {
-                        List<ModuleConfigItem<?>> configItems = module.getConfigItems();
-                        if (configIndex < configItems.size()) {
-                            setValue(configItems.get(configIndex), dataType, value);
-                            SoundHandler.playSound(MekanismSounds.HYDRAULIC);
-                        }
-                    }
+            if (player == null) return;
+
+            ItemStack stack = player.getItemBySlot(slot);
+            if (!stack.isEmpty() && stack.getItem() instanceof IModuleContainerItem) {
+                mekanism.common.content.gear.Module<?> module = ModuleHelper.get().load(stack, moduleType);
+                if (module == null) return;
+
+                List<ModuleConfigItem<?>> configItems = module.getConfigItems();
+                if (configIndex < configItems.size()) {
+                    setValue(configItems.get(configIndex), dataType, value);
+                    SoundHandler.playSound(MekanismSounds.HYDRAULIC);
                 }
             }
         });
         context.setPacketHandled(true);
-    }
-
-    @SuppressWarnings("unchecked")
-    private static <T> void setValue(ModuleConfigItem<T> moduleConfigItem, ModuleDataType dataType, Object value) {
-        ModuleConfigData<T> configData = moduleConfigItem.getData();
-        if (configData instanceof ModuleEnumData && dataType == ModuleDataType.ENUM) {
-            moduleConfigItem.set((T) MathUtils.getByIndexMod(((ModuleEnumData<?>) configData).getEnums(), (int) value));
-        } else if (dataType.typeMatches(configData)) {
-            moduleConfigItem.set((T) value);
-        }
     }
 
     public enum ModuleDataType {
