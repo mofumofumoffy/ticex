@@ -18,14 +18,12 @@ import moffy.ticex.item.CatalystItem;
 import moffy.ticex.item.cores.ItemReconstCore;
 import moffy.ticex.item.modifiable.ModifiableMekaSuitArmor;
 import moffy.ticex.item.modifiable.ModifiableMekaTool;
-import moffy.ticex.lib.CatalystMaterialStatsType;
-import moffy.ticex.lib.utils.TicEXMekanismWeaponsUtils;
 import moffy.ticex.modifier.ModifierMekanic;
-import moffy.ticex.registry.TicEXRegistry;
 import moffy.ticex.network.TicEXPacketID;
 import moffy.ticex.network.mekanism.ConfigSyncToClientPacket;
 import moffy.ticex.registry.TicEXItems;
 import moffy.ticex.registry.TicEXModifiers;
+import moffy.ticex.registry.TicEXRegistry;
 import moffy.ticex.registry.TicEXToolDefinitions;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.EquipmentSlot;
@@ -42,7 +40,6 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import slimeknights.tconstruct.library.tools.capability.ToolCapabilityProvider;
 import slimeknights.tconstruct.library.tools.definition.ModifiableArmorMaterial;
 import slimeknights.tconstruct.library.tools.definition.ToolDefinition;
-import slimeknights.tconstruct.library.tools.part.ToolPartItem;
 
 public class TicEXMekanismModule implements AddonModule {
 
@@ -110,7 +107,6 @@ public class TicEXMekanismModule implements AddonModule {
         MinecraftForge.EVENT_BUS.addListener(TicEXMekanismEvent::onLivingHurt);
         MinecraftForge.EVENT_BUS.addListener(TicEXMekanismEvent::onTick);
         MinecraftForge.EVENT_BUS.addListener(TicEXMekanismEvent::onModifyAttribute);
-        MinecraftForge.EVENT_BUS.addListener(TicEXMekanismEvent::onLivingJump);
 
         TicEX.CHANNEL.messageBuilder(ConfigSyncToClientPacket.class, TicEXPacketID.MEK_CONFIG_SYNC)
                 .encoder(ConfigSyncToClientPacket::encode)

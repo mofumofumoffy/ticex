@@ -1,13 +1,5 @@
 package moffy.ticex.modifier;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.function.BiFunction;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
-
 import it.unimi.dsi.fastutil.objects.Object2IntArrayMap;
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Reference2BooleanArrayMap;
@@ -21,7 +13,6 @@ import mekanism.api.gear.ICustomModule;
 import mekanism.api.gear.IModule;
 import mekanism.api.math.FloatingLong;
 import mekanism.common.Mekanism;
-import mekanism.common.capabilities.Capabilities;
 import mekanism.common.config.MekanismConfig;
 import mekanism.common.content.gear.IBlastingItem;
 import mekanism.common.content.gear.Module;
@@ -37,23 +28,19 @@ import mekanism.common.tags.MekanismTags;
 import mekanism.common.util.ItemDataUtils;
 import mekanism.common.util.MekanismUtils;
 import mekanism.common.util.StorageUtils;
-import moffy.ticex.TicEX;
 import moffy.ticex.caps.mekanism.MekanicArrowCapability;
-import moffy.ticex.lib.hook.EnergyModifierHook;
-import moffy.ticex.lib.modules.mekanism.interfaces.IMekanicArrow;
-import moffy.ticex.lib.utils.TicEXUtils;
-import moffy.ticex.registry.TicEXItems;
-import moffy.ticex.registry.TicEXModifierHooks;
-import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
 import moffy.ticex.lib.hook.EmbossmentModifierHook;
 import moffy.ticex.lib.hook.ProvidePropertyModifierHook;
+import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
 import moffy.ticex.lib.modules.mekanism.interfaces.IMekaGear;
 import moffy.ticex.lib.utils.TicEXMekanismWeaponsUtils;
+import moffy.ticex.lib.utils.TicEXUtils;
 import moffy.ticex.modifier.propeties.MekanicProperty;
+import moffy.ticex.registry.TicEXItems;
+import moffy.ticex.registry.TicEXModifierHooks;
 import moffy.ticex.registry.TicEXModifiers;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -61,7 +48,6 @@ import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ArmorItem;
@@ -103,6 +89,14 @@ import slimeknights.tconstruct.library.tools.context.ToolHarvestContext;
 import slimeknights.tconstruct.library.tools.helper.ToolHarvestLogic;
 import slimeknights.tconstruct.library.tools.nbt.IToolStackView;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.function.BiFunction;
+import java.util.function.Predicate;
+import java.util.stream.Collectors;
 
 public class ModifierMekanic extends NoLevelsModifier
         implements ProvidePropertyModifierHook,
@@ -298,14 +292,21 @@ public class ModifierMekanic extends NoLevelsModifier
                     breakSpeed.setNewSpeed(0f);
                     return;
                 }
+                float originalNewSpeed = breakSpeed.getNewSpeed();
+
                 FloatingLong energyRequired = getDestroyEnergy(stack, breakSpeed.getState().destroySpeed, mekaGear.isModuleEnabled(stack, MekanismModules.SILK_TOUCH_UNIT));
                 FloatingLong energyAvailable = Objects.requireNonNull(energyContainer).extract(energyRequired, Action.SIMULATE, AutomationType.MANUAL);
+                float efficiency = MekanismConfig.gear.mekaToolBaseEfficiency.get();
+
                 if (energyAvailable.smallerThan(energyRequired)) {
-                    breakSpeed.setNewSpeed(MekanismConfig.gear.mekaToolBaseEfficiency.get() * energyAvailable.divide(energyRequired).floatValue());
+                    breakSpeed.setNewSpeed(originalNewSpeed + efficiency * energyAvailable.divide(energyRequired).floatValue());
                     return;
                 }
                 IModule<ModuleExcavationEscalationUnit> module = mekaGear.getModule(stack, MekanismModules.EXCAVATION_ESCALATION_UNIT);
-                breakSpeed.setNewSpeed(module == null || !module.isEnabled() ? MekanismConfig.gear.mekaToolBaseEfficiency.get() : module.getCustomInstance().getEfficiency());
+                if(module != null) {
+                    efficiency += module.getCustomInstance().getEfficiency();
+                }
+                breakSpeed.setNewSpeed(originalNewSpeed + efficiency);
             });
         }
     }
@@ -364,7 +365,6 @@ public class ModifierMekanic extends NoLevelsModifier
 
                             Object2IntMap<BlockPos> veinedBlocks = getVeinedBlocks(mekaGear, world, stack, blocks, oreTracker);
                             if (!veinedBlocks.isEmpty()) {
-                                TicEX.LOGGER.info("{}", veinedBlocks.size());
                                 FloatingLong baseDestroyEnergy = getDestroyEnergy(silk);
                                 veinedBlocks.forEach((pos1, integer) -> {
                                     ToolHarvestLogic.breakExtraBlock(toolStack, stack, toolHarvestContext.forPosition(pos1, world.getBlockState(pos1)));
@@ -393,7 +393,7 @@ public class ModifierMekanic extends NoLevelsModifier
     }
 
     @Override
-    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float v, float v1) {
+    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float baseDamage, float damage) {
         if(iToolStackView instanceof ToolStack toolStack){
             ItemStack stack = toolStack.createStack();
             return TicEXUtils.capabilityIfPresent(stack, MekaGearCapability.MEKA_GEAR_CAPABILITY, mekaGear -> {
@@ -408,20 +408,17 @@ public class ModifierMekanic extends NoLevelsModifier
                         FloatingLong energyCost = MekanismConfig.gear.mekaToolEnergyUsageWeapon.get().multiply(unitDamage / 4D);
                         FloatingLong energy = energyContainer == null ? FloatingLong.ZERO : energyContainer.getEnergy();
                         if (energy.smallerThan(energyCost)) {
-                            double bonusDamage = unitDamage * energy.divideToLevel(energyCost);
-                            if(bonusDamage > 0){
-                                return v1 + (float) bonusDamage;
-                            }
+                            return damage * (float) energy.divideToLevel(energyCost);
                         }
                     }
                 }
                 if(ModList.get().isLoaded("mekaweapons")){
-                    return v1 * (TicEXMekanismWeaponsUtils.getAmplifier(stack) + 1);
+                    return damage * (TicEXMekanismWeaponsUtils.getAmplifier(stack) + 1);
                 }
-                return v1;
-            }, v1);
+                return damage;
+            }, damage);
         }
-        return v1;
+        return damage;
     }
 
     @Override

@@ -2,23 +2,15 @@ package moffy.ticex.modifier.propeties;
 
 import dan200.computercraft.api.lua.ILuaFunction;
 import dan200.computercraft.api.lua.MethodResult;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.function.BiFunction;
-
 import mekanism.api.energy.IStrictEnergyHandler;
 import mekanism.api.gear.IModule;
 import mekanism.api.gear.IModuleHelper;
 import mekanism.api.gear.ModuleData;
 import mekanism.api.gear.config.*;
-import mekanism.client.sound.SoundHandler;
 import mekanism.common.capabilities.Capabilities;
+import mekanism.common.content.gear.Module;
 import mekanism.common.content.gear.ModuleConfigItem;
-import mekanism.common.registries.MekanismSounds;
 import moffy.ticex.TicEX;
-import moffy.ticex.lib.modules.mekanism.MekaGearCapability;
-import moffy.ticex.lib.modules.mekanism.interfaces.IMekaGear;
 import moffy.ticex.network.mekanism.ConfigSyncToClientPacket;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
@@ -26,6 +18,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.PacketDistributor;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.BiFunction;
 
 public class MekanicProperty {
 
@@ -54,12 +51,11 @@ public class MekanicProperty {
         };
     }
 
-    @SuppressWarnings("unchecked")
     public static ILuaFunction getModuleData(Player user, ItemStack stack) {
         return args -> {
             Map<String, Object> result = new HashMap<>();
             for (IModule<?> moduleInterface : IModuleHelper.INSTANCE.loadAll(stack)) {
-                if (moduleInterface instanceof mekanism.common.content.gear.Module module) {
+                if (moduleInterface instanceof mekanism.common.content.gear.Module<?> module) {
                     Map<String, Object> dataMap = new HashMap<>();
                     List<ModuleConfigItem<?>> configItems = module.getConfigItems();
                     configItems
@@ -74,6 +70,14 @@ public class MekanicProperty {
         };
     }
 
+    private static <T> void applyConfigValue(Module<?> module, ModuleConfigData<T> configData, int idx, T value, Player player, ItemStack stack) {
+        LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
+            configData.set(value);
+            module.save(null);
+            sendUpdatePacket(player, stack, module.getData(), idx, configData, value);
+        });
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     public static ILuaFunction setModuleData(Player user, ItemStack stack) {
         return args -> {
@@ -84,7 +88,7 @@ public class MekanicProperty {
             boolean succeed = false;
             for (IModule<?> moduleInterface : IModuleHelper.INSTANCE.loadAll(stack)) {
                 if (
-                    moduleInterface instanceof mekanism.common.content.gear.Module module &&
+                    moduleInterface instanceof Module<?> module &&
                     module.getData().getName().equals(moduleName)
                 ) {
                     List<ModuleConfigItem<?>> configItems = module.getConfigItems();
@@ -95,36 +99,21 @@ public class MekanicProperty {
                                 newValue instanceof Boolean booleanValue &&
                                 configItem.getData() instanceof ModuleBooleanData booleanData
                             ) {
-                                int finalI = i;
-                                LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                    booleanData.set(booleanValue);
-                                    module.save(null);
-                                    sendUpdatePacket(user, stack, module.getData(), finalI, booleanData, booleanValue);
-                                });
+                                applyConfigValue(module, booleanData, i, booleanValue, user, stack);
                                 succeed = true;
                                 break;
                             } else if (
-                                newValue instanceof Integer colorValue &&
+                                newValue instanceof Number colorValue &&
                                 configItem.getData() instanceof ModuleColorData colorData
                             ) {
-                                int finalI1 = i;
-                                LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                    colorData.set(colorValue);
-                                    module.save(null);
-                                    sendUpdatePacket(user, stack, module.getData(), finalI1, colorData, colorValue);
-                                });
+                                applyConfigValue(module, colorData, i, colorValue.intValue(), user, stack);
                                 succeed = true;
                                 break;
                             } else if (
-                                newValue instanceof Integer integerValue &&
+                                newValue instanceof Number numberValue &&
                                 configItem.getData() instanceof ModuleIntegerData integerData
                             ) {
-                                int finalI2 = i;
-                                LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                    integerData.set(integerValue);
-                                    module.save(null);
-                                    sendUpdatePacket(user, stack, module.getData(), finalI2, integerData, integerValue);
-                                });
+                                applyConfigValue(module, integerData, i, numberValue.intValue(), user, stack);
                                 succeed = true;
                                 break;
                             }else if (
@@ -132,12 +121,7 @@ public class MekanicProperty {
                                             configItem.getData() instanceof ModuleEnumData enumData
                             ) {
                                 if (enumValue.ordinal() < enumData.getEnums().size()) {
-                                    int finalI3 = i;
-                                    LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-                                        enumData.set(enumValue);
-                                        module.save(null);
-                                        sendUpdatePacket(user, stack, module.getData(), finalI3, enumData, enumValue);
-                                    });
+                                    applyConfigValue(module, enumData, i, enumValue, user, stack);
                                     succeed = true;
                                 }
                                 break;
@@ -171,6 +155,5 @@ public class MekanicProperty {
                 )
             );
         }
-        SoundHandler.playSound(MekanismSounds.HYDRAULIC);
     }
 }

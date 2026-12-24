@@ -40,11 +40,11 @@ public class ModifierTelescope extends Modifier implements MeleeDamageModifierHo
     }
 
     @Override
-    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float v, float v1) {
+    public float getMeleeDamage(IToolStackView iToolStackView, ModifierEntry modifierEntry, ToolAttackContext toolAttackContext, float baseDamage, float damage) {
         if(canSeeStar(toolAttackContext.getAttacker())){
-            return v * (1f + modifierEntry.getLevel() / 10f);
+            return damage * (1f + modifierEntry.getLevel() / 10f);
         }
-        return v;
+        return damage;
     }
 
     @Override
