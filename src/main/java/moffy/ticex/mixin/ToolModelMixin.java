@@ -24,18 +24,6 @@ import java.util.List;
 @Mixin(value = ToolModel.class, remap = false)
 @Debug(export = true)
 public class ToolModelMixin {
-    @ModifyReturnValue(method = "bakeInternal", at = @At("RETURN"))
-    private static BakedModel wrapModel(BakedModel model, @Local(argsOnly = true) @Nullable IToolStackView tool) {
-        if (tool != null) {
-            for (Item predicate : CustomTinkerRenders.CUSTOM_MODELS.keySet()) {
-                if (ForgeRegistries.ITEMS.getKey(tool.getItem()) == ForgeRegistries.ITEMS.getKey(predicate)) {
-                    return CustomTinkerRenders.CUSTOM_MODELS.get(predicate).apply(model);
-                }
-            }
-        }
-        return model;
-    }
-
     @ModifyExpressionValue(method = "bakeInternal", at = @At(
             value = "INVOKE", target = "Lslimeknights/mantle/client/model/util/MantleItemLayerModel;getQuadsForSprite(IILnet/minecraft/client/renderer/texture/TextureAtlasSprite;Lcom/mojang/math/Transformation;ILslimeknights/mantle/util/ItemLayerPixels;)Ljava/util/List;",
             ordinal = 0))
