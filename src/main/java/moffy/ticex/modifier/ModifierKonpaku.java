@@ -28,24 +28,20 @@ public class ModifierKonpaku extends NoLevelsModifier implements EmbossmentModif
         ItemStack toolStack = context.getToolStack();
 
         boolean result = false;
-        if (input.getItem().equals(Items.ENCHANTED_BOOK)) {
-            ToolStack tool = ToolStack.from(toolStack);
-            Map<Enchantment, Integer> bookEnchantments = EnchantmentHelper.getEnchantments(input);
+        ToolStack tool = ToolStack.from(toolStack);
+        Map<Enchantment, Integer> bookEnchantments = EnchantmentHelper.getEnchantments(input);
 
-            for (Entry<Enchantment, Integer> entry : bookEnchantments.entrySet()) {
-                if (TicEXSBUtils.disallowedEnchantments.contains(entry.getKey())) {
-                    context.setErrorMsg(Component.translatable("recipe.ticex.not_allowed_enchantment_slashblade"));
-                    return false;
-                }
-                if (TicEXSBUtils.applyEnchantment(toolStack, entry.getKey(), entry.getValue())) {
-                    result = true;
-                    if(tool.getModifierLevel(TicEXModifiers.ENCHANTMENT_SUPPLIER_MODIFIER.get()) < 1){
-                        tool.addModifier(TicEXModifiers.ENCHANTMENT_SUPPLIER_MODIFIER.getId(), 1);
-                    }
+        for (Entry<Enchantment, Integer> entry : bookEnchantments.entrySet()) {
+            if (TicEXSBUtils.disallowedEnchantments.contains(entry.getKey())) {
+                context.setErrorMsg(Component.translatable("recipe.ticex.not_allowed_enchantment_slashblade"));
+                return false;
+            }
+            if (TicEXSBUtils.applyEnchantment(toolStack, entry.getKey(), entry.getValue())) {
+                result = true;
+                if(tool.getModifierLevel(TicEXModifiers.ENCHANTMENT_SUPPLIER_MODIFIER.get()) < 1){
+                    tool.addModifier(TicEXModifiers.ENCHANTMENT_SUPPLIER_MODIFIER.getId(), 1);
                 }
             }
-        } else {
-            context.setErrorMsg(Component.translatable("recipe.ticex.required_enchanted_book"));
         }
         return result;
     }
