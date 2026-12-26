@@ -40,24 +40,6 @@ public class FluidTransmuterBlock extends TinyMultiblockControllerBlock {
                 BlockEntityHelper.castTicker(pBlockEntityType, TicEXBlocks.FLUID_TRANSMUTER_ENTITY.get(), FluidTransmuterBlockEntity.SERVER_TICKER);
     }
 
-    @Override
-    protected @NotNull ImmutableMap<BlockState, VoxelShape> getShapeForEachState(Function<BlockState, VoxelShape> pShapeGetter) {
-        ImmutableMap<BlockState, VoxelShape> defaultShapes = super.getShapeForEachState(pShapeGetter);
-
-        ImmutableMap.Builder<BlockState, VoxelShape> builder = ImmutableMap.builder();
-
-        for (BlockState state : this.getStateDefinition().getPossibleStates()) {
-            VoxelShape defaultShape = defaultShapes.get(state);
-            if (defaultShape == null) continue;
-
-            builder.put(state, Shapes.or(
-                    defaultShape,
-                    Shapes.box(0, 16, 1, 6, 20, 7)
-            ));
-        }
-        return builder.build();
-    }
-
     @SuppressWarnings("deprecation")
     @Override
     public void neighborChanged(@NotNull BlockState pState, @NotNull Level pLevel, @NotNull BlockPos pPos, @NotNull Block pNeighborBlock, @NotNull BlockPos pNeighborPos, boolean pMovedByPiston) {
