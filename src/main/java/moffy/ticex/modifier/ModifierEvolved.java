@@ -382,7 +382,7 @@ public class ModifierEvolved
                         0.2D
                     );
             }
-            opStorage.receiveEnergy(EquipCfg.energyAttack * dealDamage, false);
+            opStorage.receiveEnergy(dealDamage, false);
         }
 
         return result;
