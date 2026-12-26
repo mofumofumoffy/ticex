@@ -1,6 +1,8 @@
 package moffy.ticex.lib.utils;
 
+import dan200.computercraft.api.lua.IArguments;
 import dan200.computercraft.api.lua.ILuaFunction;
+import dan200.computercraft.api.lua.LuaException;
 import dan200.computercraft.api.lua.MethodResult;
 import moffy.ticex.registry.TicEXModifierHooks;
 import net.minecraft.world.entity.Entity;
@@ -9,6 +11,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fml.ModList;
+import org.jetbrains.annotations.NotNull;
 import slimeknights.tconstruct.library.modifiers.ModifierEntry;
 import slimeknights.tconstruct.library.tools.item.IModifiable;
 import slimeknights.tconstruct.library.tools.nbt.ToolStack;
@@ -65,9 +68,20 @@ public class TicEXCCUtils {
 
             if (stack.getItem() instanceof IModifiable) {
                 for (ModifierEntry entry : ToolStack.from(stack).getModifierList()) {
-                    properties.putAll(
-                        entry.getHook(TicEXModifierHooks.PROPERTY_PROVIDER).getPropertyProvider().apply(player, stack)
-                    );
+                    Map<String, Object> gatheredProps = entry.getHook(TicEXModifierHooks.PROPERTY_PROVIDER).getPropertyProvider().apply(player, stack);
+                    gatheredProps.forEach((name, function) -> {
+                        if(function instanceof ILuaFunction luaFunction){
+                            properties.put(name, new ILuaFunction() {
+                                @Override
+                                public @NotNull MethodResult call(@NotNull IArguments iArguments) throws LuaException {
+                                    if(ItemStack.isSameItem(player.getItemBySlot(slot), stack)){
+                                        return luaFunction.call(iArguments);
+                                    }
+                                    throw new LuaException("Equipment is not available");
+                                }
+                            });
+                        }
+                    });
                 }
             }
 
@@ -79,16 +93,23 @@ public class TicEXCCUtils {
                 curioStack.getItem() instanceof IModifiable
             );
             curioStacks
-                .stream()
                 .forEach(curioStack -> {
                     Map<String, Object> properties = new HashMap<>();
                     for (ModifierEntry entry : ToolStack.from(curioStack).getModifierList()) {
-                        properties.putAll(
-                            entry
-                                .getHook(TicEXModifierHooks.PROPERTY_PROVIDER)
-                                .getPropertyProvider()
-                                .apply(player, curioStack)
-                        );
+                        Map<String, Object> gatheredProps = entry.getHook(TicEXModifierHooks.PROPERTY_PROVIDER).getPropertyProvider().apply(player, curioStack);
+                        gatheredProps.forEach((name, function) -> {
+                            if(function instanceof ILuaFunction luaFunction){
+                                properties.put(name, new ILuaFunction() {
+                                    @Override
+                                    public @NotNull MethodResult call(@NotNull IArguments iArguments) throws LuaException {
+                                        if(TicEXCuriosUtils.getEquipmentSlotNameInCurios(player, curioStack) != null){
+                                            return luaFunction.call(iArguments);
+                                        }
+                                        throw new LuaException("Equipment is not available");
+                                    }
+                                });
+                            }
+                        });
                     }
                     result.put(TicEXCuriosUtils.getEquipmentSlotNameInCurios(player, curioStack), properties);
                 });
