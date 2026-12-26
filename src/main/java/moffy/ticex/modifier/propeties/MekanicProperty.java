@@ -19,6 +19,7 @@ import net.minecraftforge.common.util.LogicalSidedProvider;
 import net.minecraftforge.fml.LogicalSide;
 import net.minecraftforge.network.PacketDistributor;
 
+import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -51,6 +52,41 @@ public class MekanicProperty {
         };
     }
 
+    @Nullable
+    private static Object fromLua(Object newValue, ModuleConfigItem<?> configItem) {
+        ModuleConfigData<?> data = configItem.getData();
+
+        if (newValue instanceof Boolean booleanValue && data instanceof ModuleBooleanData) {
+            return booleanValue;
+        } else if (newValue instanceof Number colorValue && data instanceof ModuleColorData) {
+            return (int) colorValue.longValue();
+        } else if (newValue instanceof Number numberValue && data instanceof ModuleIntegerData) {
+            return numberValue.intValue();
+        } else if (data instanceof ModuleEnumData<?> enumData) {
+            Enum<?> enumValue = null;
+            @SuppressWarnings("unchecked")
+            List<Enum<?>> enums = (List<Enum<?>>) enumData.getEnums();
+
+            if(newValue instanceof String enumName) {
+                enumValue = enums.stream().filter(e -> e.name().equals(enumName)).findFirst().orElse(null);
+            } else if(newValue instanceof Number numberValue) {
+                int ordinal = numberValue.intValue();
+                if(ordinal < 0 || ordinal >= enums.size()) return null;
+
+                enumValue = enums.get(ordinal);
+            }
+
+            return enumValue;
+
+        }
+
+        return null;
+    }
+
+    private static Object toLua(Object value) {
+        return value instanceof Enum<?> e ? e.name() : value;
+    }
+
     public static ILuaFunction getModuleData(Player user, ItemStack stack) {
         return args -> {
             Map<String, Object> result = new HashMap<>();
@@ -59,10 +95,9 @@ public class MekanicProperty {
                     Map<String, Object> dataMap = new HashMap<>();
                     List<ModuleConfigItem<?>> configItems = module.getConfigItems();
                     configItems
-                        .stream()
-                        .forEach(configItem -> {
-                            dataMap.put(configItem.getName(), configItem.get());
-                        });
+                            .forEach(configItem -> {
+                                dataMap.put(configItem.getName(), toLua(configItem.get()));
+                            });
                     result.put(module.getData().getName(), new HashMap<>(dataMap));
                 }
             }
@@ -70,89 +105,66 @@ public class MekanicProperty {
         };
     }
 
-    private static <T> void applyConfigValue(Module<?> module, ModuleConfigData<T> configData, int idx, T value, Player player, ItemStack stack) {
+    @SuppressWarnings("unchecked")
+    private static <T> void applyConfigValue(Module<?> module, ModuleConfigData<T> configData, int idx, Object value, Player player, ItemStack stack) {
         LogicalSidedProvider.WORKQUEUE.get(LogicalSide.SERVER).execute(() -> {
-            configData.set(value);
+            configData.set((T) value);
             module.save(null);
             sendUpdatePacket(player, stack, module.getData(), idx, configData, value);
         });
     }
 
-    @SuppressWarnings({"unchecked", "rawtypes"})
     public static ILuaFunction setModuleData(Player user, ItemStack stack) {
         return args -> {
             String moduleName = args.getString(0);
             String configName = args.getString(1);
             Object newValue = args.get(2);
 
-            boolean succeed = false;
+            if(newValue == null) {
+                return MethodResult.of(false);
+            }
+
             for (IModule<?> moduleInterface : IModuleHelper.INSTANCE.loadAll(stack)) {
                 if (
-                    moduleInterface instanceof Module<?> module &&
-                    module.getData().getName().equals(moduleName)
+                        moduleInterface instanceof Module<?> module &&
+                                module.getData().getName().equals(moduleName)
                 ) {
                     List<ModuleConfigItem<?>> configItems = module.getConfigItems();
                     for (int i = 0; i < configItems.size(); i++) {
                         ModuleConfigItem<?> configItem = configItems.get(i);
                         if (configItem.getName().equals(configName)) {
-                            if (
-                                newValue instanceof Boolean booleanValue &&
-                                configItem.getData() instanceof ModuleBooleanData booleanData
-                            ) {
-                                applyConfigValue(module, booleanData, i, booleanValue, user, stack);
-                                succeed = true;
-                                break;
-                            } else if (
-                                newValue instanceof Number colorValue &&
-                                configItem.getData() instanceof ModuleColorData colorData
-                            ) {
-                                applyConfigValue(module, colorData, i, colorValue.intValue(), user, stack);
-                                succeed = true;
-                                break;
-                            } else if (
-                                newValue instanceof Number numberValue &&
-                                configItem.getData() instanceof ModuleIntegerData integerData
-                            ) {
-                                applyConfigValue(module, integerData, i, numberValue.intValue(), user, stack);
-                                succeed = true;
-                                break;
-                            }else if (
-                                    newValue instanceof Enum enumValue &&
-                                            configItem.getData() instanceof ModuleEnumData enumData
-                            ) {
-                                if (enumValue.ordinal() < enumData.getEnums().size()) {
-                                    applyConfigValue(module, enumData, i, enumValue, user, stack);
-                                    succeed = true;
-                                }
-                                break;
-                            }
+                            Object value = fromLua(newValue, configItem);
+                            if(value == null) return MethodResult.of(false);
+
+                            applyConfigValue(module, configItem.getData(), i, value, user, stack);
+                            return MethodResult.of(true);
                         }
                     }
-                    break;
+                    return MethodResult.of(false);
                 }
             }
-            return MethodResult.of(succeed);
+            return MethodResult.of(false);
         };
     }
 
     public static void sendUpdatePacket(
-        Player player,
-        ItemStack stack,
-        ModuleData<?> moduleData,
-        int configDataIndex,
-        ModuleConfigData<?> configData,
-        Object newValue
+            Player player,
+            ItemStack stack,
+            ModuleData<?> moduleData,
+            int configDataIndex,
+            ModuleConfigData<?> configData,
+            Object newValue
     ) {
         if (player instanceof ServerPlayer serverPlayer) {
             TicEX.CHANNEL.send(
-                PacketDistributor.PLAYER.with(() -> serverPlayer),
-                ConfigSyncToClientPacket.create(
-                    moduleData,
-                    Player.getEquipmentSlotForItem(stack),
-                    configDataIndex,
-                    configData,
-                    newValue
-                )
+                    PacketDistributor.PLAYER.with(() -> serverPlayer),
+                    ConfigSyncToClientPacket.create(
+                            moduleData,
+                            Player.getEquipmentSlotForItem(stack),
+                            configDataIndex,
+                            configData,
+                            newValue
+                    )
             );
         }
     }
