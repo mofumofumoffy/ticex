@@ -76,15 +76,13 @@ public class ModifierEnchantmentSupplier extends NoLevelsModifier implements Mel
 
     @Override
     public int onDamageTool(IToolStackView iToolStackView, ModifierEntry modifierEntry, int damage, @Nullable LivingEntity livingEntity) {
-        if(iToolStackView instanceof  ToolStack tool){
+        if(iToolStackView instanceof ToolStack tool && livingEntity != null){
             ItemStack toolStack = tool.createStack();
             int lvl = EnchantmentHelper.getTagEnchantmentLevel(Enchantments.UNBREAKING, toolStack);
             int actual = 0;
-            if(livingEntity != null){
-                RandomSource rand = livingEntity.getRandom();
-                for (int i = 0; i < damage; i++) {
-                    if (rand.nextInt(lvl + 1) == 0) actual++;
-                }
+            RandomSource rand = livingEntity.getRandom();
+            for (int i = 0; i < damage; i++) {
+                if (rand.nextInt(lvl + 1) == 0) actual++;
             }
             return actual;
         }
