@@ -77,7 +77,7 @@ public class ModifierOverload extends NoLevelsModifier implements EmbossmentModi
     }
 
     protected int calcEnchLevel(ItemStack stack, Enchantment key, int value) {
-        int currentLv = stack.getEnchantmentLevel(key);
+        int currentLv = EnchantmentHelper.getTagEnchantmentLevel(key, stack);
         int levelCap = EnchModule.getDefaultMax(key);
         if (value == currentLv) {
             return Math.min(value + 1, levelCap);
