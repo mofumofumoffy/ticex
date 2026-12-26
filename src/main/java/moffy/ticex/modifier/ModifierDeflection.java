@@ -68,12 +68,12 @@ public class ModifierDeflection extends NoLevelsModifier implements MeleeDamageM
             if (target != null && attacker != null) {
                 for (ModifierEntry toolEntry : tool.getModifierList()) {
                     var hook = toolEntry.getHook(ModifierHooks.MELEE_HIT);
-                    hook.beforeMeleeHit(tool, modifierEntry, context, damage, 0, 0);
+                    hook.beforeMeleeHit(tool, toolEntry, context, damage, 0, 0);
                 }
 
                 for (ModifierEntry toolEntry : tool.getModifierList()) {
                     var hook = toolEntry.getHook(ModifierHooks.MELEE_HIT);
-                    hook.afterMeleeHit(tool, modifierEntry, context, damage);
+                    hook.afterMeleeHit(tool, toolEntry, context, damage);
                 }
 
                 if(target.getHealth() <= 0){
@@ -131,7 +131,7 @@ public class ModifierDeflection extends NoLevelsModifier implements MeleeDamageM
             if (!toolEntry.matches(this) && !persistentData.getBoolean(DEFLECTION_DISABLED)) {
                 toolEntry
                     .getHook(ModifierHooks.PROJECTILE_HIT)
-                    .onProjectileHitEntity(modifiers, persistentData, modifier, projectile, hit, attacker, target, notBlocked);
+                    .onProjectileHitEntity(modifiers, persistentData, toolEntry, projectile, hit, attacker, target, notBlocked);
             }
         }
         return false;
