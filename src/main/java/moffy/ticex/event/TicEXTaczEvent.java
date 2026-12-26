@@ -99,7 +99,7 @@ public class TicEXTaczEvent {
         LivingEntity attacker = event.getShooter();
         Entity target = attacker
             .level()
-            .getNearestEntity(LivingEntity.class, TargetingConditions.DEFAULT, attacker, 0, 0, 0, getAABB(attacker));
+            .getNearestEntity(LivingEntity.class, TargetingConditions.DEFAULT, attacker, attacker.getX(), attacker.getY(), attacker.getZ(), getAABB(attacker));
         ItemStack gunStack = event.getGunItemStack();
         if (gunStack != null && target != null && gunStack.getItem() instanceof IModifiable) {
             ToolStack tool = ToolStack.from(gunStack);
