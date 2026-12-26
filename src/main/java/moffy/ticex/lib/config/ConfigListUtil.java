@@ -77,7 +77,7 @@ public class ConfigListUtil {
                     }
 
                     if(matched){
-                        return Optional.of(Integer.valueOf(parsedLine[parsedLine.length - 1]));
+                        return Optional.of(Math.max(Integer.parseInt(parsedLine[parsedLine.length - 1]), 0));
                     }
                 }
             }

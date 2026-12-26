@@ -120,7 +120,7 @@ public class TicEXConfig {
         MORE_CONFIG.push("Tool/Armor Slots Override Settings");
         MORE_CONFIG.comment("The format for these is \"key1|key2|value\".");
         MORE_CONFIG.comment("- key1:ResourceLocation of tool");
-        MORE_CONFIG.comment("- key2:\"upgrades\"/\"abilities\"/\"defence\"");
+        MORE_CONFIG.comment("- key2:\"upgrades\"/\"abilities\"/\"defense\"");
         MORE_CONFIG.comment("- value: 32-bit signed integer. (Maximum value is about 2.147G)");
         MORE_CONFIG.comment("ex. \"tconstruct:cleaver|abilities|3\"(ability slot size of tconstruct:cleaver will be set to 3)");
         SLOTS_CONFIG = MORE_CONFIG.defineListAllowEmpty("Slots Override Settings", List.of("tconstruct:sword|upgrades|5"), o -> o instanceof String str && str.matches("[A-Za-z0-9_]+:[A-Za-z0-9_]+\\|[A-Za-z0-9]+\\|[0-9]+"));
