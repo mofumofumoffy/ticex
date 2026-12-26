@@ -25,9 +25,9 @@
 - Project E
 - CC: Tweaked(WIP)
 - Curios
+- Ars Nouveau
+- Botania
 - Psi
-- Tinkers' Things
-- Sakura Tinker
 
 ## 要素の詳細
 [https://github.com/mofumofumoffy/ticex/wiki/Modifiers-&-Traits](https://github.com/mofumofumoffy/ticex/wiki/Modifiers-&-Traits)

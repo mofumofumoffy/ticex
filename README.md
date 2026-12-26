@@ -23,10 +23,10 @@
 - Iron's Spells n' SpellBook(Can be used with other TiC addons)
 - Project E
 - CC: Tweaked(WIP)
-- Curios
 - Psi
-- Tinkers' Things
-- Sakura Tinker
+- Ars Nouveau
+- Botania
+- Curios
 
 ## Features
 [https://github.com/mofumofumoffy/ticex/wiki/Modifiers-&-Traits](https://github.com/mofumofumoffy/ticex/wiki/Modifiers-&-Traits)
