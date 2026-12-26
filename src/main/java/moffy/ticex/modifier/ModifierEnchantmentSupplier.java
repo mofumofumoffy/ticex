@@ -51,9 +51,9 @@ public class ModifierEnchantmentSupplier extends NoLevelsModifier implements Mel
         Entity target = context.getTarget();
         context.getTarget().setRemainingFireTicks(Math.max(target.getRemainingFireTicks(), 80 * fireAspect));
         EnchantmentHelper.doPostDamageEffects(context.getAttacker(), target);
-        if(target instanceof LivingEntity livingTarget){
+        /*if(target instanceof LivingEntity livingTarget){
             EnchantmentHelper.doPostHurtEffects(livingTarget, context.getAttacker());
-        }
+        }*/
     }
 
     @Override
