@@ -71,13 +71,7 @@ public class OvercastingProperty {
 
     public static ILuaFunction getIronsSpellCastCompletion(Player user, ItemStack stack) {
         return args -> {
-            ISpellContainer container = ISpellContainer.get(stack);
-            int page = args.getInt(0) - 1;
-            if (page >= 0 && page < container.getMaxSpellCount() && user instanceof ServerPlayer) {
-                ISpellContainer spellContainer = ISpellContainer.get(stack);
-                SpellData spellData = spellContainer.getSpellAtIndex(page);
-                AbstractSpell spell = spellData.getSpell();
-
+            if (user instanceof ServerPlayer) {
                 MagicData playerMagicData = MagicData.getPlayerMagicData(user);
 
                 return MethodResult.of(playerMagicData.getCastCompletionPercent());
